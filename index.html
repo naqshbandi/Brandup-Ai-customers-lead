@@ -3,453 +3,435 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrandUp AI — Multi-Tenant AI Support, Sales & Order Platform</title>
+  <title>BrandUp SalesPulse — Powered by Brand Up Digital</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            calm: {
-              bg: '#f7f9fb',
-              surface: '#ffffff',
-              soft: '#eef3f8',
-              sage: '#eaf5ef',
-              amber: '#fef6e7',
-              rose: '#fdf0f2',
-              indigo: '#eef1fd',
-              ink: '#1e293b',
-              muted: '#64748b',
-              border: '#e2e8f0',
-              primary: '#3b6ef5',
-              primaryDark: '#2754d6',
-              accent: '#10b981',
-            }
-          },
-          boxShadow: {
-            soft: '0 4px 20px -2px rgba(30, 41, 59, 0.05), 0 1px 3px 0 rgba(30, 41, 59, 0.03)',
-            card: '0 2px 10px rgba(15, 23, 42, 0.04)',
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f7f9fb;
-      color: #1e293b;
-    }
-    .zoom-stage {
-      overflow: hidden;
-      position: relative;
-      user-select: none;
-      touch-action: none;
-    }
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
+    body { font-family: 'Inter', sans-serif; background-color: #f4f7fb; color: #0f172a; }
+    .tab-active { background-color: #1d4ed8; color: #ffffff; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
+    .tab-inactive { background-color: #ffffff; color: #334155; border: 1px solid #e2e8f0; }
+    .card-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); }
+    .loader-spin { border: 3px solid #e2e8f0; border-top: 3px solid #1d4ed8; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
 </head>
-<body class="min-h-screen bg-calm-bg text-calm-ink antialiased selection:bg-calm-indigo selection:text-calm-primary">
-  <!-- Non-blocking Toast Banner (replaces alert()) -->
-  <div id="toastBanner" class="fixed top-4 right-4 z-50 max-w-sm w-full hidden transition-all duration-300">
-    <div id="toastInner" class="rounded-2xl border px-4 py-3 shadow-lg backdrop-blur flex items-start gap-3 bg-white border-slate-200 text-slate-800">
-      <span id="toastIcon" class="mt-0.5 text-lg">ℹ️</span>
-      <div class="flex-1 text-sm leading-snug">
-        <p id="toastTitle" class="font-semibold"></p>
-        <p id="toastMessage" class="text-xs text-slate-600 mt-0.5"></p>
-      </div>
-      <button onclick="hideToast()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1">✕</button>
-    </div>
-  </div>
+<body class="min-h-screen flex flex-col">
 
-  <!-- English Subscription & Payment Proof Pop-Up Modal -->
-  <div id="paymentModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white border border-slate-200 rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden my-8">
-      <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-emerald-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-            Monthly Subscription Gate • $30–$40 Cap
-          </span>
-          <h3 class="text-lg font-bold text-slate-900 mt-1">Activate / Renew Monthly Subscription</h3>
-        </div>
-        <button onclick="closePaymentModal()" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-slate-200 flex items-center justify-center text-slate-600">✕</button>
-      </div>
-
-      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
-        <div id="paymentContextNotice" class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed">
-          Trial reached its limit or requires monthly activation. Select a monthly plan ($30–$40 cap) and submit payment proof. Live activation occurs strictly after Tool Admin verification and approval.
-        </div>
-
-        <!-- Plan Selector ($30 Starter / $40 Pro) -->
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">1. Select Monthly Plan (Strict 1-Month Cycle)</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label onclick="selectPlan('Starter ($30/mo)', 30)" id="planCard30" class="cursor-pointer rounded-2xl border-2 border-blue-500 bg-blue-50/40 p-4 transition">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-900">Starter Plan</span>
-                <span class="text-base font-bold text-blue-700">$30<span class="text-xs font-normal text-slate-500">/mo</span></span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">Auto product chat buttons, visitor confirmation, priority Q&amp;A, order booking &amp; alerts.</p>
-            </label>
-            <label onclick="selectPlan('Pro Growth ($40/mo)', 40)" id="planCard40" class="cursor-pointer rounded-2xl border border-slate-200 bg-white hover:border-blue-300 p-4 transition">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-900">Pro Growth</span>
-                <span class="text-base font-bold text-indigo-700">$40<span class="text-xs font-normal text-slate-500">/mo</span></span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">Everything in Starter + high-catalog screenshot matching (20–100+ items) &amp; production tracking.</p>
-            </label>
-          </div>
-        </div>
-
-        <!-- Payment Method & Reference -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Payment Method (PK / EU / Global)</label>
-            <select id="paymentMethodInput" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
-              <option value="Bank Transfer / IBAN (PK & EU)">Bank Transfer / IBAN (PK &amp; EU)</option>
-              <option value="JazzCash / EasyPaisa / Raast">JazzCash / EasyPaisa / Raast</option>
-              <option value="SEPA / Wise / Payoneer">SEPA / Wise / Payoneer</option>
-              <option value="Card / Crypto Settlement">Card / Crypto Settlement</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Transaction / Reference ID</label>
-            <input id="paymentRefInput" type="text" placeholder="e.g. TXN-984321-PK" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Any Format, 5MB+ Screenshot Upload -->
-        <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">
-            Payment Screenshot Proof <span class="text-emerald-700 font-semibold">(Any Image Format • Up to 5MB+ Accepted)</span>
-          </label>
-          <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
-            <input id="paymentFileInput" type="file" accept="image/*" onchange="handlePaymentProofSelection(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
-            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span id="proofFileMeta">No file selected yet — sample high-res proof will attach if skipped.</span>
-              <button type="button" onclick="attachSampleHighResProof()" class="text-blue-600 hover:underline font-medium">Use Sample 5.4MB Proof</button>
-            </div>
-            <div id="proofPreviewWrap" class="mt-3 hidden">
-              <img id="proofThumbImg" src="" alt="Payment proof preview" class="max-h-36 rounded-xl border border-slate-200 object-contain bg-white p-1" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
-        <button onclick="closePaymentModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/60">Cancel</button>
-        <button onclick="submitPaymentProof()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
-          Submit Payment Proof for Admin Approval
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Priority Repeat Expiry / Renewal Warning Modal -->
-  <div id="expiryAlertModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white border-2 border-rose-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0">⏰</div>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Priority Subscription Notice</span>
-          <h3 id="expiryModalTitle" class="text-lg font-bold text-slate-900 mt-1">Subscription Status Alert</h3>
-          <p id="expiryModalBody" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"></p>
-        </div>
-      </div>
-      <div id="expiryChannelsBox" class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 space-y-1"></div>
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-        <button onclick="dismissExpiryModalTemporarily()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Remind Again on Next Action</button>
-        <button onclick="dismissExpiryModalTemporarily(); openPaymentModal('Renewal required to keep 1-month active subscription running.');" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Pay Monthly Fee ($30–$40)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Top Header -->
+  <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-blue-700 text-white font-extrabold text-lg flex items-center justify-center shadow-sm">
           B
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">BrandUp AI</h1>
-            <span class="hidden sm:inline-flex text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Zero-Investment • All 17 Features
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-extrabold text-slate-900 tracking-tight">BrandUp SalesPulse</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              Powered by Brand Up Digital
             </span>
           </div>
-          <p class="text-xs text-slate-500">Multi-Tenant AI Support, Sales, Order Booking &amp; Production Tracker</p>
+          <p class="text-xs text-slate-500">AI Customer Support, Sales, Order Booking &amp; Production Tracker</p>
         </div>
       </div>
 
-      <!-- Device Fingerprint & Active Tenant Pill -->
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <div class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/70" title="Tracked device/browser fingerprint for anti-bypass trial lock">
-          Device ID: <span id="deviceIdBadge" class="font-mono font-semibold text-slate-900"></span>
-        </div>
-        <div id="activeStatusPill" class="px-3 py-1.5 rounded-xl font-semibold border"></div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="deviceBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          Device: Initializing...
+        </span>
+        <span id="statusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+          Ready to Link
+        </span>
+        <button id="exitAdminBtn" onclick="exitAdminMode()" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-rose-600 text-white hover:bg-rose-700">
+          Exit Admin View
+        </button>
       </div>
     </div>
 
-    <!-- Main View Switcher Tabs -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2.5 flex items-center gap-1.5 overflow-x-auto custom-scroll">
-      <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-blue-600 text-white shadow-xs">
+    <!-- Navigation Tabs -->
+    <div id="mainNavTabs" class="max-w-5xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto">
+      <button id="tabBtnSetup" onclick="switchTab('setup')" class="tab-active text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
         1. Business Link &amp; Setup
       </button>
-      <button onclick="switchTab('storefront')" id="tab-storefront" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+      <button id="tabBtnStore" onclick="switchTab('store')" class="tab-inactive text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
         2. Live Storefront &amp; AI Chat
       </button>
-      <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100 flex items-center gap-1.5">
-        3. Tool Admin Panel
-        <span id="pendingBadge" class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0</span>
+      <button id="tabBtnOrders" onclick="switchTab('orders')" class="tab-inactive text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
+        3. Orders &amp; Production Tracker
       </button>
-      <button onclick="switchTab('matrix')" id="tab-matrix" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-        4. All 17 Features &amp; Logic
+      <button id="tabBtnBilling" onclick="switchTab('billing')" class="tab-inactive text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
+        4. Plans ($30 / $40) &amp; Payment
       </button>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- Global Notification Toast -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg"></div>
 
-    <!-- ==================== TAB 1: BUSINESS LINK & SETUP ==================== -->
-    <section id="view-setup" class="space-y-6">
-      <!-- Tenant Switcher Strip -->
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Isolated Business Workspaces (Strict Link &amp; Category Boundary)</p>
-          <p class="text-sm text-slate-600 mt-0.5">Select an existing business link or submit a new link below. Enter <code class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">admin@brandup-ai.local</code> in Email &amp; submit to jump straight to Tool Admin.</p>
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: BUSINESS LINK & SETUP (Clean, Zero Admin Hints)   -->
+    <!-- ========================================================= -->
+    <section id="viewSetup" class="space-y-5">
+      <div class="card-box p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Link Your Business Platform</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Connect your single business website, store, or platform link. One subscription covers one dedicated business link and handles customer replies across campaigns, catalog items, and policies.
+          </p>
         </div>
-        <div id="businessSwitcherList" class="flex flex-wrap items-center gap-2"></div>
-      </div>
 
-      <!-- Soft Link-First Onboarding Form + Trial/Status Card -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left 7 Cols: Link-First Form -->
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <form id="businessSetupForm" onsubmit="handleBusinessSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Link Your Business Platform (Soft &amp; Simple)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Paste your store/platform link, add contact details &amp; policies, or enter the dedicated Admin Email.</p>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Business Website / Store / Platform Link <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="inputBusinessUrl"
+                placeholder="https://yourbusiness.com"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <p class="text-[11px] text-slate-400 mt-1">Each plan manages one active business link. Additional businesses require separate plans.</p>
             </div>
-            <button type="button" onclick="fillDemoBusiness('pk')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-calm-sage text-emerald-800 hover:bg-emerald-100 transition">
-              Fill Sample PK Store
-            </button>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Email Address <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="email"
+                id="inputEmail"
+                required
+                placeholder="owner@yourbusiness.com"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
           </div>
 
-          <form id="onboardingForm" onsubmit="handleLinkOrAdminSubmit(event)" class="space-y-4">
-            <!-- Primary Link Input (Link-First) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Website / App / Platform Link *</label>
-              <input id="bizLinkInput" type="text" placeholder="https://nooratelier.pk or https://nordicnest.eu" class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-4 py-3 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Not required if submitting the exact dedicated Tool Admin email below.</p>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business / Brand Name</label>
+              <input
+                type="text"
+                id="inputBusinessName"
+                placeholder="Enter business name"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
             </div>
 
-            <!-- Email First-Class Gate (Dedicated Admin Email vs Business Email) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address (Admin Email or Business Email) *</label>
-                <input id="bizEmailInput" type="email" required placeholder="owner@yourstore.com or admin@brandup-ai.local" class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-                <div class="mt-1 flex items-center justify-between text-[11px]">
-                  <span class="text-slate-400">Admin bypass: <code class="text-indigo-600">admin@brandup-ai.local</code></span>
-                  <button type="button" onclick="quickAdminLogin()" class="text-indigo-600 hover:underline font-semibold">Use Admin Email</button>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business Category</label>
+              <input
+                type="text"
+                id="inputCategory"
+                placeholder="e.g. Apparels, Electronics, Herbal, Services"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <!-- International Country Code + Mobile Number -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Owner WhatsApp / Mobile Number (with Country Code) <span class="text-rose-500">*</span>
+              </label>
+              <div class="flex gap-2">
+                <select
+                  id="inputCountryCode"
+                  aria-label="Country Code"
+                  class="w-32 px-2.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="+1">🇺🇸 +1 (US/CA)</option>
+                  <option value="+44">🇬🇧 +44 (UK)</option>
+                  <option value="+971">🇦🇪 +971 (UAE)</option>
+                  <option value="+966">🇸🇦 +966 (KSA)</option>
+                  <option value="+92" selected>🇵🇰 +92 (PK)</option>
+                  <option value="+91">🇮🇳 +91 (IN)</option>
+                  <option value="+49">🇩🇪 +49 (DE)</option>
+                  <option value="+33">🇫🇷 +33 (FR)</option>
+                  <option value="+61">🇦🇺 +61 (AU)</option>
+                  <option value="+974">🇶🇦 +974 (QA)</option>
+                  <option value="+965">🇰🇼 +965 (KW)</option>
+                  <option value="+968">🇴🇲 +968 (OM)</option>
+                  <option value="+973">🇧🇭 +973 (BH)</option>
+                  <option value="+90">🇹🇷 +90 (TR)</option>
+                  <option value="+60">🇲🇾 +60 (MY)</option>
+                  <option value="+65">🇸🇬 +65 (SG)</option>
+                  <option value="+27">🇿🇦 +27 (ZA)</option>
+                  <option value="+234">🇳🇬 +234 (NG)</option>
+                </select>
+                <input
+                  type="tel"
+                  id="inputPhone"
+                  placeholder="3001234567"
+                  class="flex-1 min-w-0 px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Plan Tier Selection ($30 vs $40) -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Select Monthly Subscription Plan (1 Business Link)
+            </label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-blue-600">
+                <input type="radio" name="selectedPlanTier" value="30" checked class="mt-1 text-blue-700" />
+                <div class="text-xs">
+                  <div class="font-extrabold text-slate-900 text-sm">$30 / Month — Standard AI Support Plan</div>
+                  <p class="text-slate-500 mt-0.5">AI Customer Q&amp;A, Product Catalog Replies, Policy Support &amp; Campaign Embed Link.</p>
                 </div>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Business Owner Full Name</label>
-                <input id="bizOwnerInput" type="text" placeholder="e.g. Ayesha Tariq" class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-              </div>
-            </div>
+              </label>
 
-            <!-- Mobile, WhatsApp & Category -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
-                <input id="bizMobileInput" type="text" placeholder="+92 300 1234567" class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
-                <input id="bizWhatsappInput" type="text" placeholder="+92 300 1234567" class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Business Category</label>
-                <input id="bizCategoryInput" type="text" placeholder="Fashion, Home Decor, Tech..." class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2.5 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-              </div>
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-blue-300 bg-blue-50/40 cursor-pointer hover:border-blue-700">
+                <input type="radio" name="selectedPlanTier" value="40" class="mt-1 text-blue-700" />
+                <div class="text-xs">
+                  <div class="font-extrabold text-blue-900 text-sm">$40 / Month — Pro AI + Order Collection Plan</div>
+                  <p class="text-slate-600 mt-0.5">Includes everything in $30 Plan PLUS full Customer Order Collection (Name, Country Code + Phone, Address) &amp; Delivery Tracker so you can call and confirm orders.</p>
+                </div>
+              </label>
             </div>
+          </div>
 
-            <!-- Link-Bound Policies & FAQs -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Shipping, Advance &amp; COD Rules</label>
-                <textarea id="bizPolicyInput" rows="2" placeholder="e.g. Free shipping over PKR 5,000 / €45. COD available; custom orders require 30% advance. Making takes 4–6 days." class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"></textarea>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Custom FAQs (Question => Answer)</label>
-                <textarea id="bizFaqInput" rows="2" placeholder="Is stitching customizable? => Yes, custom measurements supported.&#10;Return window? => 7 days unused with tags." class="w-full rounded-2xl border border-slate-200 bg-calm-bg/70 px-3.5 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"></textarea>
-              </div>
+          <!-- Active Campaign Context for Ad Traffic -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-blue-50/50 border border-blue-100">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Active Ad Campaign Name (Optional)</label>
+              <input
+                type="text"
+                id="inputCampaignName"
+                placeholder="e.g. Winter Collection Promo"
+                class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
             </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Campaign Offer / Discount / Key Details</label>
+              <input
+                type="text"
+                id="inputCampaignOffer"
+                placeholder="e.g. Free delivery on qualifying orders"
+                class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
 
-            <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-              <span class="text-xs text-slate-500">All fields + Device ID are checked against prior records to prevent trial abuse.</span>
-              <button type="submit" class="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
-                Save Link &amp; Continue
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Store Policies, Delivery &amp; FAQ Rules (Used by AI to Answer Customers)
+            </label>
+            <textarea
+              id="inputPolicy"
+              rows="3"
+              placeholder="Enter delivery charges, delivery days, return/exchange policy, payment terms, or key instructions for customer replies..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            ></textarea>
+          </div>
+
+          <!-- Clear Prominent Submit Button -->
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <span id="setupHelperText" class="text-xs text-slate-500">
+              All records are synced directly to the central cloud database.
+            </span>
+            <button
+              type="submit"
+              id="submitSetupBtn"
+              class="w-full sm:w-auto bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>Submit Business Setup</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Campaign Link & Website Embed Widget Card -->
+      <div id="campaignIntegrationCard" class="card-box p-5 sm:p-6 hidden space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h3 class="text-base font-bold text-slate-900">Campaign Link &amp; Website Chat Embed</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Use the direct campaign URL in ads or paste the snippet inside your website so campaign visitors can chat and place orders directly.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Direct Campaign / Ad Link</span>
+              <button type="button" onclick="copyTextById('campaignLinkBox')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-700 text-white hover:bg-blue-800">
+                Copy Link
               </button>
             </div>
-          </form>
-        </div>
+            <input type="text" id="campaignLinkBox" readonly class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 bg-white text-slate-700" />
+          </div>
 
-        <!-- Right 5 Cols: Active Tenant Status, Trial Cap (4–5 Customers / 1 Day), Progress Report & Renewal Controls -->
-        <div class="lg:col-span-5 space-y-5">
-          <div id="tenantStatusCard" class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft space-y-4"></div>
-
-          <!-- Progress Report Card (Always visible & updated live, highlighted on Trial Lock) -->
-          <div id="progressReportCard" class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft space-y-3"></div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Website Embed Snippet (Paste in HTML)</span>
+              <button type="button" onclick="copyTextById('embedSnippetBox')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800">
+                Copy Code
+              </button>
+            </div>
+            <textarea id="embedSnippetBox" rows="2" readonly class="w-full px-3 py-2 text-[11px] font-mono rounded-lg border border-slate-300 bg-white text-slate-700"></textarea>
+          </div>
         </div>
       </div>
 
-      <!-- Feature Checklist with Per-Row "Allow" Buttons (No Dropdowns) -->
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <!-- Product Catalog Manager -->
+      <div id="catalogManagerCard" class="card-box p-5 sm:p-6 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Feature Permission Checklist (Per-Row "Allow" Buttons)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Click <strong>Allow</strong> beside each feature you want enabled. Clicking <em>Allow</em> records permission only—it does <strong>not</strong> activate the live tool until payment + Tool Admin approval (or active trial within 4–5 customers / 1 day).
-            </p>
+            <h3 class="text-base font-bold text-slate-900">Product Catalog for <span id="activeCatalogDomain" class="text-blue-700"></span></h3>
+            <p class="text-xs text-slate-500">Add your products/services. Customer AI replies will strictly reference items added here.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="allowAllFeatures(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200">
-              Allow All Features
-            </button>
-            <button onclick="openPaymentModal('Ready to activate your 1-month subscription ($30–$40 cap)? Upload payment proof below.')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs">
-              Pay &amp; Request Approval ($30–$40)
-            </button>
-          </div>
+          <span id="trialCounterBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            Free Trial Customers: 0 / 5
+          </span>
         </div>
 
-        <div id="featureChecklistContainer" class="divide-y divide-slate-100"></div>
+        <form onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
+          <input type="text" id="prodName" required placeholder="Product / Service Name *" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
+          <input type="text" id="prodPrice" required placeholder="Price (e.g. $45 / Rs. 2,500) *" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
+          <input type="text" id="prodStock" placeholder="Stock (e.g. In Stock)" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
+          <input type="text" id="prodDesc" placeholder="Short Specs / Details" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+            + Add Product
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                <th class="py-2 px-3">Product</th>
+                <th class="py-2 px-3">Price</th>
+                <th class="py-2 px-3">Status</th>
+                <th class="py-2 px-3">Details</th>
+                <th class="py-2 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody" class="text-xs divide-y divide-slate-100">
+              <tr><td colspan="5" class="py-4 text-center text-slate-400">No products added yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: LIVE STOREFRONT & AI CHAT ==================== -->
-    <section id="view-storefront" class="hidden space-y-6">
-      <!-- Storefront Header & Access Gate Banner -->
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 id="storefrontBizName" class="text-lg font-bold text-slate-900"></h2>
-            <span id="storefrontCategoryBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-calm-soft text-slate-700 font-medium"></span>
-            <span id="storefrontLinkBadge" class="text-xs font-mono text-slate-500"></span>
-          </div>
-          <p id="storefrontGateSummary" class="text-xs text-slate-600 mt-1"></p>
-        </div>
-
-        <!-- Quick Add Product with Auto Serial Number -->
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="newProdTitle" type="text" placeholder="New product name..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none" />
-          <input id="newProdPrice" type="text" placeholder="Price (e.g. PKR 8,500 or €65)" class="w-40 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none" />
-          <button onclick="addProductToCurrentBusiness()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white">
-            + Add Product (Auto Serial)
-          </button>
-        </div>
+    <!-- ========================================================= -->
+    <!-- VIEW 2: LIVE STOREFRONT & ISOLATED AI CUSTOMER CHAT       -->
+    <!-- ========================================================= -->
+    <section id="viewStore" class="hidden space-y-5">
+      <div id="storeLockNotice" class="hidden card-box p-5 border-amber-300 bg-amber-50">
+        <h3 class="text-sm font-bold text-amber-900">Action Required: Link Business or Complete Subscription</h3>
+        <p id="storeLockReason" class="text-xs text-amber-800 mt-1">Please submit your business link first.</p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left 7 Cols: Simulated Storefront Products with Auto-Injected Chat Buttons -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h3 class="text-base font-bold text-slate-900">Storefront Products &amp; Auto-Injected Chat Buttons</h3>
-                <p class="text-xs text-slate-500">Each product has a serial number (auto-generated if missing). Click a product's <strong>Chat / Ask AI</strong> button to route straight to that product line.</p>
-              </div>
-              <span class="text-xs text-slate-500">Viewed: <strong id="viewedCountLabel" class="text-slate-900">0</strong> items</span>
+      <div id="campaignBannerBox" class="hidden p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="font-extrabold text-blue-900">Active Campaign:</span>
+          <span id="bannerCampaignName" class="font-semibold text-blue-800 ml-1"></span>
+          <span id="bannerCampaignOffer" class="text-blue-700 ml-2"></span>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-700 text-white">Campaign Live</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Left: Business Storefront Info & Catalog -->
+        <div class="lg:col-span-1 space-y-4">
+          <div class="card-box p-5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
+              Active Business Workspace
+            </span>
+            <h2 id="storeTitle" class="text-lg font-extrabold text-slate-900 mt-2">No Business Linked</h2>
+            <p id="storeDomainText" class="text-xs text-blue-600 font-medium break-all"></p>
+            <p id="storeCategoryText" class="text-xs text-slate-500 mt-1"></p>
+            <p id="storeOwnerPhoneText" class="text-xs text-slate-600 font-medium mt-0.5"></p>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="text-xs font-semibold text-slate-700 mb-1">Business Policy &amp; Info:</div>
+              <p id="storePolicyText" class="text-xs text-slate-600 whitespace-pre-line">Not configured yet.</p>
             </div>
-            <div id="storefrontProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="text-xs font-semibold text-slate-700 mb-2">Available Catalog (<span id="storeProdCount">0</span>)</div>
+              <div id="storeCatalogList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
+                <p class="text-slate-400">No products available.</p>
+              </div>
+            </div>
           </div>
 
-          <!-- Confirmed Orders & Making/Production Tracker -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-900">Booked Orders, Making Status &amp; Delivery Deadlines</h3>
-              <span class="text-xs text-slate-500">Owner alerts &amp; timeline active</span>
+          <!-- Customer Order Booking Form ($40 Plan Feature) -->
+          <div id="customerOrderCard" class="card-box p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-slate-900">Direct Order Collection</h3>
+              <span id="orderPlanBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                $40 Pro Feature
+              </span>
             </div>
-            <div id="ordersTrackerList" class="space-y-3"></div>
+            <p id="orderFormSubtitle" class="text-[11px] text-slate-500 mb-3">
+              Submit your order details below. The store owner will call your number to confirm and deliver.
+            </p>
+
+            <div id="orderPlanLockedNotice" class="hidden p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700">
+              Order Collection is available on the <strong>$40/Month Pro Plan</strong>. Upgrade in Tab 4 to collect customer orders and delivery numbers automatically.
+            </div>
+
+            <form id="customerOrderForm" onsubmit="handleCustomerOrder(event)" class="space-y-2.5">
+              <input type="text" id="ordCustomerName" required placeholder="Customer Full Name *" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              <div class="flex gap-1.5">
+                <select id="ordCountryCode" class="w-28 px-2 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
+                  <option value="+1">🇺🇸 +1</option>
+                  <option value="+44">🇬🇧 +44</option>
+                  <option value="+971">🇦🇪 +971</option>
+                  <option value="+966">🇸🇦 +966</option>
+                  <option value="+92" selected>🇵🇰 +92</option>
+                  <option value="+91">🇮🇳 +91</option>
+                  <option value="+49">🇩🇪 +49</option>
+                  <option value="+61">🇦🇺 +61</option>
+                  <option value="+974">🇶🇦 +974</option>
+                  <option value="+965">🇰🇼 +965</option>
+                </select>
+                <input type="tel" id="ordCustomerPhone" required placeholder="Phone / WhatsApp *" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              </div>
+              <input type="text" id="ordProductItem" required placeholder="Product Name & Quantity *" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              <textarea id="ordAddress" rows="2" required placeholder="Complete Delivery Address *" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl">
+                Confirm &amp; Place Order
+              </button>
+            </form>
           </div>
         </div>
 
-        <!-- Right 5 Cols: AI Customer Support, Screenshot Match & In-Chat Order Booking -->
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-soft flex flex-col h-[680px] overflow-hidden">
-          <div class="px-5 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <!-- Right: Customer AI Support & Sales Chat -->
+        <div class="lg:col-span-2 card-box flex flex-col h-[580px]">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                <h3 id="chatLineTitle" class="text-sm sm:text-base font-bold">General AI Support Line</h3>
-              </div>
-              <p id="chatLineSubtitle" class="text-[11px] text-blue-100 mt-0.5">Priority: 1. FAQs/Policy → 2. Product Spec → 3. Verified Answers</p>
+              <h3 class="text-sm font-bold text-slate-900">AI Customer Support &amp; Sales Desk</h3>
+              <p class="text-[11px] text-slate-500">Answers strictly from this business link's catalog, campaign &amp; policies</p>
             </div>
-            <button onclick="openGeneralChatLine()" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-medium">
-              General Line
-            </button>
+            <span id="chatUsagePill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              Trial: 0/5 Customers
+            </span>
           </div>
 
-          <!-- Active Product Context / Confirmation Strip -->
-          <div id="chatContextStrip" class="px-4 py-2.5 bg-calm-soft border-b border-slate-200/80 text-xs flex items-center justify-between gap-2"></div>
-
-          <!-- Chat Messages Feed -->
-          <div id="chatMessagesBox" class="flex-1 p-4 space-y-3 overflow-y-auto custom-scroll bg-calm-bg/50"></div>
-
-          <!-- Screenshot Product Matching Bar (for 20+ viewed products or ambiguity) -->
-          <div class="px-4 py-2 bg-amber-50/80 border-t border-amber-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-amber-900 font-medium">Product Screenshot Match:</span>
-            <div class="flex items-center gap-1.5">
-              <select id="screenshotMatchSelect" class="rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs text-slate-800">
-                <option value="">Match screenshot to product...</option>
-              </select>
-              <button onclick="matchProductByScreenshot()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
-                Match
-              </button>
+          <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
+            <div class="text-center text-xs text-slate-400 py-8">
+              Link a business first, then ask any product, price, campaign, or policy question here.
             </div>
           </div>
 
-          <!-- In-Chat Order Booking Quick Drawer Toggle -->
-          <div id="orderBookingPanel" class="hidden px-4 py-3 bg-emerald-50/90 border-t border-emerald-200 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-emerald-900">Direct In-Chat Order Booking</span>
-              <button onclick="toggleOrderBookingPanel(false)" class="text-emerald-800 font-bold">✕</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="orderCustName" type="text" placeholder="Customer Full Name *" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5" />
-              <input id="orderCustPhone" type="text" placeholder="Mobile Number *" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5" />
-            </div>
-            <input id="orderCustAddress" type="text" placeholder="Full Delivery Address (Street, City, Country) *" class="w-full rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5" />
-            <div class="flex items-center justify-between gap-2">
-              <span id="orderTargetProductLabel" class="text-[11px] text-emerald-800 truncate">Product: Selected / Active Item</span>
-              <button onclick="submitChatOrder()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0">
-                Confirm Order &amp; Alert Owner
-              </button>
-            </div>
-          </div>
-
-          <!-- Chat Input Bar -->
-          <form onsubmit="handleCustomerChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-            <button type="button" onclick="toggleOrderBookingPanel()" title="Book Order in Chat" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold shrink-0">
-              + Order
-            </button>
-            <input id="customerChatInput" type="text" placeholder="Ask about price, COD, shipping, making days, or say Yes..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:bg-white focus:border-blue-500 focus:outline-none" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shrink-0">
+          <form onsubmit="handleSendCustomerChat(event)" class="p-3 border-t border-slate-200 bg-white rounded-b-2xl flex items-center gap-2">
+            <input
+              type="text"
+              id="customerChatInput"
+              placeholder="Ask about products, prices, offers, delivery, or order booking..."
+              class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+            <button type="submit" id="sendChatBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
               Send
             </button>
           </form>
@@ -457,1616 +439,1117 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: TOOL ADMIN PANEL ==================== -->
-    <section id="view-admin" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Dedicated Tool Admin Gate</span>
-          <h2 class="text-lg font-bold text-slate-900 mt-1">Payment Verification, Zoom Proof Inspector &amp; 1-Month Subscription Control</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Accessed via dedicated admin email (<code class="font-mono text-indigo-700">admin@brandup-ai.local</code>). Inspect proofs with zoom &amp; pan before approving exact 1-month timers.</p>
+    <!-- ========================================================= -->
+    <!-- VIEW 3: ORDERS & PRODUCTION TRACKER ($40 PRO PLAN)        -->
+    <!-- ========================================================= -->
+    <section id="viewOrders" class="hidden space-y-5">
+      <div class="card-box p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Collected Customer Orders &amp; Delivery Tracker ($40 Pro Plan)</h2>
+            <p class="text-xs text-slate-500">Call the customer on their international phone number below to confirm and dispatch their order.</p>
+          </div>
+          <button onclick="refreshOrdersList()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+            Refresh Orders
+          </button>
         </div>
-        <button onclick="switchTab('setup')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 self-start md:self-auto">
-          Back to Link Setup
-        </button>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                <th class="py-2.5 px-3">Order ID</th>
+                <th class="py-2.5 px-3">Customer &amp; Call Number</th>
+                <th class="py-2.5 px-3">Item &amp; Qty</th>
+                <th class="py-2.5 px-3">Delivery Address</th>
+                <th class="py-2.5 px-3">Confirmation / Delivery Stage</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="text-xs divide-y divide-slate-100">
+              <tr><td colspan="5" class="py-6 text-center text-slate-400">No orders recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: SUBSCRIPTION ($30 / $40) & PAYMENT PROOF          -->
+    <!-- ========================================================= -->
+    <section id="viewBilling" class="hidden space-y-5">
+      <!-- Two Plans Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-box p-5 border-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-slate-500">Standard Plan</span>
+            <span class="text-xl font-extrabold text-slate-900">$30 <span class="text-xs font-medium text-slate-500">/ month</span></span>
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+            <li>✓ 1 Dedicated Business Link</li>
+            <li>✓ 24/7 AI Customer Support &amp; Product Q&amp;A</li>
+            <li>✓ Unlimited Catalog Items &amp; Policy Answers</li>
+            <li>✓ Direct Campaign Link &amp; Website Embed Snippet</li>
+            <li class="text-slate-400">✕ Automated Customer Order Collection</li>
+          </ul>
+        </div>
+
+        <div class="card-box p-5 border-blue-300 bg-blue-50/30">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-blue-700">Pro Order &amp; Delivery Plan</span>
+            <span class="text-xl font-extrabold text-blue-800">$40 <span class="text-xs font-medium text-slate-500">/ month</span></span>
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+            <li>✓ Everything in $30 Standard Plan</li>
+            <li>✓ <strong>Full Customer Order Collection</strong> (Name, Country Code + Phone, Address)</li>
+            <li>✓ <strong>Owner Order Dashboard</strong> to Call, Confirm &amp; Deliver Orders</li>
+            <li>✓ Real-Time Production &amp; Dispatch Status Tracker</li>
+          </ul>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left 6 Cols: Pending Payment Proofs & All Tenant Subscriptions -->
-        <div class="lg:col-span-6 space-y-5">
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft space-y-3">
-            <h3 class="text-base font-bold text-slate-900">Pending Payment Approvals Queue</h3>
-            <div id="adminPendingQueue" class="space-y-3"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="card-box p-5 sm:p-6 space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Subscription &amp; Access Status</h2>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Linked Business:</span>
+              <span id="billDomain" class="font-bold text-slate-900">None</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Selected Plan:</span>
+              <span id="billPlanTier" class="font-bold text-blue-700">$30 / Month</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Free Trial Limit:</span>
+              <span id="billTrialCount" class="font-semibold text-indigo-700">0 / 5 Customers</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Current Access:</span>
+              <span id="billStatus" class="font-bold text-amber-700">Pending</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Expiry Date:</span>
+              <span id="billExpiry" class="font-semibold text-slate-800">—</span>
+            </div>
           </div>
 
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft space-y-3">
-            <h3 class="text-base font-bold text-slate-900">All Registered Business Links &amp; Exact Expiry Timers</h3>
-            <div id="adminAllTenantsList" class="space-y-3"></div>
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5 text-xs">
+            <div class="font-bold text-blue-900">Official Payment Instructions</div>
+            <p id="publicPaymentDetails" class="text-blue-800 whitespace-pre-line">Loading payment account details...</p>
           </div>
         </div>
 
-        <!-- Right 6 Cols: Zoomable Payment Proof Viewer & Action Controls -->
-        <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="card-box p-5 sm:p-6">
+          <h3 class="text-base font-bold text-slate-900">Submit Payment Screenshot &amp; Details</h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">
+            Choose whether you paid for the $30 or $40 plan and upload your screenshot (5MB+ supported).
+          </p>
+
+          <form onsubmit="handlePaymentSubmit(event)" class="space-y-3">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Zoomable Payment Proof Viewer</h3>
-              <p id="zoomProofMeta" class="text-xs text-slate-500">Select a submission on the left to inspect at high zoom.</p>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Plan Paid For *</label>
+              <select id="payPlanAmount" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="30">$30 / Month — Standard AI Support Plan</option>
+                <option value="40">$40 / Month — Pro AI + Order Collection Plan</option>
+              </select>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="adjustZoom(-0.25)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">−</button>
-              <span id="zoomPercentLabel" class="px-2 text-xs font-mono font-semibold text-slate-700">100%</span>
-              <button onclick="adjustZoom(0.25)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">+</button>
-              <button onclick="resetZoom()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium">Reset</button>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Sender Name / Account Title *</label>
+              <input type="text" id="paySenderName" required placeholder="Sender account title" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
             </div>
-          </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Transaction ID / Reference Number *</label>
+              <input type="text" id="payTrxId" required placeholder="e.g. TRX-98451230" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Screenshot (PNG/JPG, 5MB+ Supported) *</label>
+              <input type="file" id="payScreenshotFile" accept="image/*" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+            </div>
 
-          <div id="zoomStage" onmousedown="startPan(event)" onmousemove="doPan(event)" onmouseup="endPan()" onmouseleave="endPan()" class="zoom-stage h-80 rounded-2xl border border-slate-200 bg-slate-900/95 flex items-center justify-center cursor-grab">
-            <img id="zoomProofImage" src="" alt="Zoomable payment proof" class="max-w-full max-h-full object-contain transition-transform duration-100 rounded-lg" />
-          </div>
-
-          <div id="adminProofActions" class="flex flex-wrap items-center justify-between gap-3 pt-2"></div>
+            <button type="submit" id="submitPaymentBtn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-sm">
+              Submit Payment Proof to Database
+            </button>
+          </form>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: ALL 17 FEATURES & LOGIC MATRIX ==================== -->
-    <section id="view-matrix" class="hidden space-y-5">
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft">
-        <h2 class="text-lg font-bold text-slate-900">Complete 17-Feature Architecture &amp; Exact Logic Reference</h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Every feature below is wired into this interactive prototype so you can verify role separation, multi-signal anti-bypass trial locks, 5MB+ screenshot proofs, zoom inspection, 1-month timestamp expiration, auto chat buttons, screenshot product matching, and production alerts.
-        </p>
+    <!-- ========================================================= -->
+    <!-- HIDDEN ADMIN VIEW (Accessible ONLY via Secret Email)      -->
+    <!-- ========================================================= -->
+    <section id="viewAdmin" class="hidden space-y-6">
+      <div class="card-box p-5 sm:p-6 border-blue-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">BrandUp SalesPulse — Central Control Console</h2>
+            <p class="text-xs text-slate-500">Approve $30 or $40 1-month plans, toggle per-row feature permissions, view payment screenshots, and configure payout accounts.</p>
+          </div>
+          <button onclick="loadAdminDashboard()" class="text-xs font-semibold px-4 py-2 rounded-xl bg-blue-700 text-white hover:bg-blue-800">
+            Sync Cloud Data
+          </button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-6">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Receiving Payment Account Settings (Shown to Users)</h3>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <textarea id="adminPaymentConfigInput" rows="2" placeholder="Enter Bank Name, IBAN, Wise/Payoneer, JazzCash/EasyPaisa details for $30 & $40 plans..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea>
+            <button onclick="saveAdminPaymentConfig()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap">
+              Save Payment Info
+            </button>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Registered Businesses, Plans ($30/$40), Feature Permissions &amp; Proofs</h3>
+        <div id="adminBusinessList" class="space-y-4">
+          <p class="text-xs text-slate-400">Loading cloud records...</p>
+        </div>
       </div>
-      <div id="featuresMatrixGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
+
   </main>
 
-  <script>
-    // =========================================================================
-    // 1. CONSTANTS, DEVICE FINGERPRINT & INITIAL MULTI-TENANT STATE
-    // =========================================================================
-    const DEDICATED_ADMIN_EMAIL = 'admin@brandup-ai.local';
-    const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
-    const TRIAL_CUSTOMER_CAP = 5; // Strictly 4–5 satisfied customers max within 1 day
+  <!-- Screenshot Modal Viewer for Admin -->
+  <div id="screenshotModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h4 id="modalTitle" class="text-sm font-bold text-slate-900">Payment Screenshot</h4>
+        <button onclick="closeScreenshotModal()" class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">Close</button>
+      </div>
+      <div class="max-h-[75vh] overflow-auto flex justify-center bg-slate-100 rounded-xl p-2">
+        <img id="modalImage" src="" alt="Payment Proof" class="max-w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
 
-    const FEATURE_DEFINITIONS = [
-      { id: 'auto_chat_buttons', title: 'Auto Product Chat Buttons & Direct Line', desc: 'Injects "Chat / Ask AI" buttons on every product and routes directly to that product chat line.' },
-      { id: 'visitor_confirm', title: 'Visitor Tracking & Product Confirmation', desc: 'Tracks viewed items, asks "Are you asking about this product? / کیا آپ اسی پروڈکٹ کے بارے میں پوچھ رہے ہیں؟", answers after confirmation.' },
-      { id: 'screenshot_match', title: 'Screenshot Product Matching (20–100+ Items)', desc: 'Matches product screenshots when a visitor views many items from general chat or when product identity is ambiguous.' },
-      { id: 'priority_qa', title: 'Priority Q&A + New Questions Queue', desc: 'Answers from (1) FAQs/Policies, (2) Product Specs, (3) Verified Past Answers; logs unknown questions to New Questions.' },
-      { id: 'chat_order_booking', title: 'In-Chat Order Booking & Owner Alert', desc: 'Captures customer name, mobile, full address, and product in chat and alerts the business owner.' },
-      { id: 'production_alerts', title: 'Making Status, Delivery Date & Deadline Alerts', desc: 'Shares making progress, remaining days/delivery date, and alerts the owner as deadlines approach or demand spikes.' },
-      { id: 'trial_expiry_notices', title: '4–5 Customer Trial Lock & Multi-Channel Notices', desc: 'Caps trial at max 1 day & 4–5 customers, shows progress report, and sends 2–3 day pre-expiry / expiry notices & repeat pop-ups.' }
+  <!-- Footer -->
+  <footer id="mainFooter" class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    BrandUp SalesPulse — Powered by <strong class="text-slate-800">Brand Up Digital</strong>
+  </footer>
+
+  <!-- Firebase Modular SDK (Cloud Firestore Only - Zero localStorage) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      collection,
+      addDoc,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // REPLACE WITH YOUR FIREBASE PROJECT CONFIG
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+
+    // In-Memory Session State ONLY (No localStorage / sessionStorage used anywhere)
+    const STATE = {
+      deviceId: '',
+      isAdmin: false,
+      activeWorkspaceId: null,
+      activeBusiness: null,
+      products: [],
+      chatHistory: []
+    };
+
+    const FEATURE_KEYS = [
+      { key: 'ai_support', label: 'AI Customer Q&A' },
+      { key: 'order_booking', label: 'Order Collection ($40 Pro)' },
+      { key: 'production_tracker', label: 'Delivery Tracker ($40 Pro)' },
+      { key: 'catalog_sync', label: 'Unlimited Catalog' },
+      { key: 'campaign_widget', label: 'Campaign & Embed Link' }
     ];
 
-    const ALL_17_MATRIX = [
-      ['#1', 'Zero-Investment Start & Premium Quality', 'Runs with zero upfront investment on free-tier friendly architecture while preserving high accuracy, speed, and conversion quality.'],
-      ['#2', 'Strict Role Separation', 'Separates Tool Admin (approves/extends), Tool User (links & pays), and End Customer (browses, asks, books orders).'],
-      ['#3', 'Dedicated Admin Email Direct Routing', 'Submitting admin@brandup-ai.local bypasses onboarding forms and opens Admin Panel directly; other emails stay in business flow.'],
-      ['#4', 'Soft, Simple, Link-First UI', 'Calm, clean link-first workspace where business owners paste their platform/website link and key contact/policy details.'],
-      ['#5', 'Category & Link Data Isolation', 'Each normalized business link and category maintains isolated catalogs, FAQs, orders, chats, and subscription states.'],
-      ['#6', 'Feature Checklist + Per-Row "Allow" Buttons', 'Displays a vertical list of features with explicit "Allow" buttons (no dropdowns); "Allow" alone does not activate live service.'],
-      ['#7', 'Payment Pop-Up & Admin Approval Gate', 'English subscription pop-up ($30–$40) guides proof upload; live tool remains locked until Tool Admin verifies and approves.'],
-      ['#8', 'Any-Format 5MB+ Proof & Admin Zoom', 'Accepts any image format up to 5MB+ and provides an interactive zoom + pan viewer in the Admin Panel before approval.'],
-      ['#9', 'Monthly Pricing Cap ($30–$40)', 'Monthly subscription stays strictly within $30–$40 ($30 Starter / $40 Pro), never exceeding $40/month.'],
-      ['#10', 'Strict 1-Month Timer & Exact Unlink', 'Starts at exact approval timestamp and auto-expires/unlinks at the exact date and minute unless renewed and re-approved.'],
-      ['#11', 'Contact Capture & Multi-Channel Notices', 'Captures mobile, WhatsApp & email; sends 2–3 day pre-expiry and expiry notices via WhatsApp, email & platform + repeat pop-ups.'],
-      ['#12', 'Link-Bound FAQs & Policies', 'Stores shipping, advance vs. COD, and custom Q&As tied to the business link for authoritative policy answers.'],
-      ['#13', 'Universal Products & Auto Serials', 'Supports any product category and auto-generates unique serial numbers (e.g. AUTO-PRD-101) when none exist.'],
-      ['#14', 'Auto Chat Buttons on Every Product', 'Automatically displays chat buttons on every product after approval and routes clicks directly to that product chat line.'],
-      ['#15', 'Visitor Tracking & Screenshot Match', 'Tracks browsed products, asks confirmation first, and matches screenshots when 20–100+ items are viewed or ambiguous.'],
-      ['#16', 'Exact Q&A, Chat Orders & Making Alerts', 'Answers via FAQs -> Specs -> Past Answers, logs new questions, books orders in chat, and tracks making/delivery deadlines.'],
-      ['#17', 'Anti-Bypass Trial (4–5 Users / 1 Day)', 'Caps free trial at 1 day and 4–5 satisfied customers, outputs progress report, and blocks re-trials if ANY field or device matches.']
-    ];
+    function computeDeviceId() {
+      const raw = [
+        navigator.userAgent,
+        navigator.language,
+        screen.width + 'x' + screen.height,
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      ].join('|');
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'DEV-' + Math.abs(hash).toString(36).toUpperCase().padStart(6, '0');
+    }
 
-    function getOrCreateDeviceFingerprint() {
-      try {
-        let existing = localStorage.getItem('brandup_device_fp_v1');
-        if (existing) return existing;
-        const raw = [
-          navigator.userAgent,
-          navigator.language,
-          screen.width + 'x' + screen.height,
-          Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-          Math.random().toString(36).slice(2, 8)
-        ].join('|');
-        let hash = 0;
-        for (let i = 0; i < raw.length; i++) {
-          hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-          hash |= 0;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    window.copyTextById = function(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el || !el.value) return;
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      el.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      showToast('Copied to clipboard!');
+    };
+
+    function updateCampaignIntegrationBoxes(biz) {
+      if (!biz) return;
+      const card = document.getElementById('campaignIntegrationCard');
+      card.classList.remove('hidden');
+      const baseUrl = window.location.origin + window.location.pathname;
+      const campParam = biz.campaignName ? `&campaign=${encodeURIComponent(biz.campaignName)}` : '';
+      const directLink = `${baseUrl}?store=${encodeURIComponent(biz.workspaceId)}${campParam}`;
+      document.getElementById('campaignLinkBox').value = directLink;
+
+      const embedSrc = `${baseUrl}?store=${encodeURIComponent(biz.workspaceId)}${campParam}&embed=1`;
+      document.getElementById('embedSnippetBox').value =
+        `<iframe src="${embedSrc}" style="width:100%;max-width:420px;height:620px;border:0;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.12);" title="${biz.businessName}"></iframe>`;
+    }
+
+    async function initApp() {
+      STATE.deviceId = computeDeviceId();
+      document.getElementById('deviceBadge').textContent = 'Device: ' + STATE.deviceId;
+      await loadPublicPaymentConfig();
+
+      const params = new URLSearchParams(window.location.search);
+      const storeParam = params.get('store');
+      const campaignParam = params.get('campaign');
+      const isEmbed = params.get('embed') === '1';
+
+      if (isEmbed) {
+        document.getElementById('mainHeader').classList.add('hidden');
+        document.getElementById('mainFooter').classList.add('hidden');
+      }
+
+      if (storeParam) {
+        const snap = await getDoc(doc(db, 'businesses', storeParam));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (campaignParam) {
+            data.campaignName = decodeURIComponent(campaignParam);
+          }
+          STATE.activeWorkspaceId = data.workspaceId;
+          STATE.activeBusiness = data;
+          updateTopStatusBadge();
+          await loadWorkspaceProducts();
+          window.switchTab('store');
         }
-        const fp = 'DEV-' + Math.abs(hash).toString(36).toUpperCase().padStart(6, '0');
-        localStorage.setItem('brandup_device_fp_v1', fp);
-        return fp;
-      } catch (e) {
-        return 'DEV-BROWSER-SAFE';
       }
     }
 
-    function normalizeUrl(input) {
-      if (!input) return '';
-      let clean = input.trim().toLowerCase();
-      clean = clean.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
-      return clean;
-    }
-
-    function createSampleSvgDataUrl(title, subtitle, accentColor) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#f8fafc"/>
-            <stop offset="100%" stop-color="#eef2ff"/>
-          </linearGradient>
-        </defs>
-        <rect width="640" height="420" rx="24" fill="url(#g)"/>
-        <rect x="28" y="28" width="584" height="364" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="90" cy="92" r="24" fill="${accentColor}" opacity="0.18"/>
-        <text x="128" y="88" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a">${title}</text>
-        <text x="128" y="114" font-family="Inter, Arial, sans-serif" font-size="14" fill="#64748b">${subtitle}</text>
-        <line x1="60" y1="150" x2="580" y2="150" stroke="#f1f5f9" stroke-width="2"/>
-        <text x="60" y="190" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#334155">Status: VERIFIED • 1-Month Cycle ($30–$40 Cap)</text>
-        <text x="60" y="224" font-family="Inter, Arial, sans-serif" font-size="14" fill="#475569">• High-resolution proof inspector ready (Zoom In / Zoom Out / Pan)</text>
-        <text x="60" y="254" font-family="Inter, Arial, sans-serif" font-size="14" fill="#475569">• Exact approval timestamp locks 30-day cycle &amp; auto-unlink minute</text>
-        <rect x="60" y="295" width="220" height="44" rx="12" fill="${accentColor}" opacity="0.14"/>
-        <text x="80" y="322" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="${accentColor}">BRANDUP AI PROOF</text>
-      </svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
-    const deviceFingerprint = getOrCreateDeviceFingerprint();
-
-    const state = {
-      activeTab: 'setup',
-      currentTenantId: 'biz-noor-pk',
-      selectedAdminProofTenantId: 'biz-nordic-eu',
-      trialHistoryRegistry: [], // Tracks prior trials/approvals across all fields & device IDs
-      paymentSubmissions: [],
-      selectedPlan: { name: 'Starter ($30/mo)', price: 30 },
-      pendingProofDraft: null,
-      zoomLevel: 1,
-      panOffset: { x: 0, y: 0 },
-      isPanning: false,
-      panStart: { x: 0, y: 0 },
-      expiryModalDismissedForCurrentAlert: false,
-      tenants: {
-        'biz-noor-pk': {
-          id: 'biz-noor-pk',
-          ownerName: 'Noor Fatima',
-          mobile: '+92 321 4455667',
-          whatsapp: '+92 321 4455667',
-          email: 'noor@nooratelier.pk',
-          link: 'https://nooratelier.pk',
-          normalizedLink: 'nooratelier.pk',
-          category: 'Bridal & Custom Tailoring (Pakistan)',
-          policyText: 'Nationwide shipping across Pakistan in 2–4 working days (Free above PKR 8,000). Cash on Delivery (COD) available on ready-to-wear; custom bridal/tailoring requires 30% advance and takes 5–7 days to make.',
-          faqs: [
-            { q: 'do you offer cash on delivery', a: 'Yes! Cash on Delivery (COD) is available across Pakistan on ready-to-wear items. Custom stitched orders require a 30% advance.' },
-            { q: 'custom size or stitching', a: 'Yes, custom bust, waist, length, and sleeve measurements are supported with no extra measurement fee.' }
-          ],
-          allowedFeatures: {
-            auto_chat_buttons: true,
-            visitor_confirm: true,
-            screenshot_match: true,
-            priority_qa: true,
-            chat_order_booking: true,
-            production_alerts: true,
-            trial_expiry_notices: true
-          },
-          subscriptionStatus: 'approved_active', // 'trial_active' | 'trial_locked' | 'pending_approval' | 'approved_active' | 'expired'
-          planName: 'Starter ($30/mo)',
-          trialCustomersSatisfied: 2,
-          trialStartedAt: Date.now() - (4 * 60 * 60 * 1000),
-          approvedAt: Date.now() - (5 * 24 * 60 * 60 * 1000),
-          expiresAt: Date.now() + (25 * 24 * 60 * 60 * 1000),
-          deviceId: deviceFingerprint,
-          products: [
-            {
-              serial: 'AUTO-PRD-101',
-              title: 'Zari Crimson Velvet Bridal Shawl',
-              price: 'PKR 14,500',
-              spec: 'Hand-embroidered pure velvet shawl, 2.5 yards, dry clean only, ready to dispatch in 2 days.',
-              url: 'https://nooratelier.pk/products/zari-crimson-shawl'
-            },
-            {
-              serial: 'AUTO-PRD-102',
-              title: 'Ivory Organza Custom Formal Suit',
-              price: 'PKR 19,800',
-              spec: '3-piece organza suit with pure raw silk trouser; custom stitching takes 5–6 making days.',
-              url: 'https://nooratelier.pk/products/ivory-organza-suit'
-            },
-            {
-              serial: 'AUTO-PRD-103',
-              title: 'Emerald Lawn Everyday 2-Piece',
-              price: 'PKR 4,200',
-              spec: 'Breathable summer lawn shirt & trouser, COD eligible, ships within 24–48 hours.',
-              url: 'https://nooratelier.pk/products/emerald-lawn-2pc'
-            }
-          ],
-          viewedSerials: ['AUTO-PRD-101'],
-          activeProductSerial: null,
-          awaitingConfirmationForSerial: null,
-          awaitingScreenshotForQuestion: null,
-          messages: [
-            {
-              sender: 'ai',
-              text: 'Welcome to Noor Atelier AI Support! Click "Chat / Ask AI" on any product for a direct product line, or ask here about shipping, COD, custom stitching, or orders.',
-              time: 'Just now'
-            }
-          ],
-          newQuestionsQueue: [],
-          orders: [
-            {
-              id: 'ORD-501',
-              customerName: 'Hina Siddiqui',
-              mobile: '+92 300 8899112',
-              address: 'House 14-B, DHA Phase 5, Lahore',
-              productTitle: 'Ivory Organza Custom Formal Suit',
-              serial: 'AUTO-PRD-102',
-              makingStage: 'Embroidery & Tailoring in Progress',
-              totalMakingDays: 6,
-              daysElapsed: 4,
-              createdAt: '4 days ago'
-            }
-          ]
-        },
-        'biz-nordic-eu': {
-          id: 'biz-nordic-eu',
-          ownerName: 'Henrik Lindqvist',
-          mobile: '+46 70 555 0192',
-          whatsapp: '+46 70 555 0192',
-          email: 'henrik@nordicnest.eu',
-          link: 'https://nordicnest.eu',
-          normalizedLink: 'nordicnest.eu',
-          category: 'Minimalist Home & Craft (Europe)',
-          policyText: 'EU & UK tracked shipping in 2–5 business days (Free over €75). Bank/card checkout or 20% advance on bespoke solid oak pieces; making time is 5–8 business days.',
-          faqs: [
-            { q: 'shipping to europe', a: 'Yes, we ship across the EU and UK with tracked courier in 2–5 business days; orders above €75 ship free.' },
-            { q: 'advance payment', a: 'Standard items ship on full payment; custom-made oak pieces require a 20% advance.' }
-          ],
-          allowedFeatures: {
-            auto_chat_buttons: true,
-            visitor_confirm: true,
-            screenshot_match: true,
-            priority_qa: true,
-            chat_order_booking: true,
-            production_alerts: true,
-            trial_expiry_notices: true
-          },
-          subscriptionStatus: 'pending_approval',
-          planName: 'Pro Growth ($40/mo)',
-          trialCustomersSatisfied: 5,
-          trialStartedAt: Date.now() - (18 * 60 * 60 * 1000),
-          approvedAt: null,
-          expiresAt: null,
-          deviceId: 'DEV-EU-88412A',
-          products: [
-            {
-              serial: 'AUTO-PRD-201',
-              title: 'Nordic Oak Modular Wall Shelf',
-              price: '€89',
-              spec: 'Solid FSC white oak, 80cm width, matte natural oil finish, ships in 3 days.',
-              url: 'https://nordicnest.eu/items/oak-wall-shelf'
-            },
-            {
-              serial: 'AUTO-PRD-202',
-              title: 'Stoneware Morning Mug Set (4 pcs)',
-              price: '€54',
-              spec: 'Dishwasher & microwave safe speckled stoneware, 320ml each, ready to ship.',
-              url: 'https://nordicnest.eu/items/stoneware-mugs'
-            }
-          ],
-          viewedSerials: [],
-          activeProductSerial: null,
-          awaitingConfirmationForSerial: null,
-          awaitingScreenshotForQuestion: null,
-          messages: [
-            {
-              sender: 'ai',
-              text: 'Hello! Welcome to Nordic Nest AI Assistant. Ask about EU delivery, materials, or place an order directly in chat.',
-              time: 'Just now'
-            }
-          ],
-          newQuestionsQueue: [],
-          orders: [
-            {
-              id: 'ORD-809',
-              customerName: 'Clara Vermeulen',
-              mobile: '+31 6 12345678',
-              address: 'Keizersgracht 210, Amsterdam, NL',
-              productTitle: 'Nordic Oak Modular Wall Shelf',
-              serial: 'AUTO-PRD-201',
-              makingStage: 'Quality Check & Packaging',
-              totalMakingDays: 5,
-              daysElapsed: 4,
-              createdAt: '4 days ago'
-            }
-          ]
+    async function loadPublicPaymentConfig() {
+      try {
+        const cfgSnap = await getDoc(doc(db, 'system_settings', 'payment_info'));
+        if (cfgSnap.exists() && cfgSnap.data().details) {
+          document.getElementById('publicPaymentDetails').textContent = cfgSnap.data().details;
+          document.getElementById('adminPaymentConfigInput').value = cfgSnap.data().details;
+        } else {
+          document.getElementById('publicPaymentDetails').textContent =
+            'Plans: $30/Month (Standard AI Support) or $40/Month (Pro AI + Customer Order Collection). Upload your payment receipt below for activation.';
         }
+      } catch (e) {
+        console.warn('Firestore config read pending:', e.message);
+      }
+    }
+
+    window.switchTab = function(tab) {
+      if (STATE.isAdmin) return;
+      const views = ['Setup', 'Store', 'Orders', 'Billing'];
+      views.forEach(v => {
+        document.getElementById('view' + v).classList.add('hidden');
+        const btn = document.getElementById('tabBtn' + v);
+        btn.classList.remove('tab-active');
+        btn.classList.add('tab-inactive');
+      });
+      const cap = tab.charAt(0).toUpperCase() + tab.slice(1);
+      document.getElementById('view' + cap).classList.remove('hidden');
+      const activeBtn = document.getElementById('tabBtn' + cap);
+      activeBtn.classList.remove('tab-inactive');
+      activeBtn.classList.add('tab-active');
+
+      if (tab === 'store') renderStorefront();
+      if (tab === 'orders') window.refreshOrdersList();
+      if (tab === 'billing') renderBillingView();
+    };
+
+    window.handleBusinessSubmit = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitSetupBtn');
+      const email = document.getElementById('inputEmail').value.trim();
+      const rawUrl = document.getElementById('inputBusinessUrl').value.trim();
+
+      if (!email) {
+        showToast('Please enter your Email Address.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader-spin"></span><span>Processing...</span>';
+
+      try {
+        const adminRes = await fetch('/api/salespulse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify_admin', payload: { email } })
+        });
+        const adminCheck = await adminRes.json();
+
+        if (adminCheck.isAdmin) {
+          STATE.isAdmin = true;
+          document.getElementById('mainNavTabs').classList.add('hidden');
+          ['viewSetup', 'viewStore', 'viewOrders', 'viewBilling'].forEach(id =>
+            document.getElementById(id).classList.add('hidden')
+          );
+          document.getElementById('viewAdmin').classList.remove('hidden');
+          document.getElementById('exitAdminBtn').classList.remove('hidden');
+          document.getElementById('statusBadge').textContent = 'Authenticated';
+          await window.loadAdminDashboard();
+          btn.disabled = false;
+          btn.innerHTML = '<span>Submit Business Setup</span>';
+          return;
+        }
+
+        if (!rawUrl) {
+          showToast('Please enter your Business Website or Platform Link.');
+          btn.disabled = false;
+          btn.innerHTML = '<span>Submit Business Setup</span>';
+          return;
+        }
+
+        const normRes = await fetch('/api/salespulse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'normalize_link', payload: { url: rawUrl } })
+        });
+        const normData = await normRes.json();
+        if (!normRes.ok || !normData.valid) {
+          showToast(normData.error || 'Please enter a valid website link.');
+          btn.disabled = false;
+          btn.innerHTML = '<span>Submit Business Setup</span>';
+          return;
+        }
+
+        const wsId = normData.workspaceId;
+        const bizRef = doc(db, 'businesses', wsId);
+        const existingSnap = await getDoc(bizRef);
+
+        const businessName = document.getElementById('inputBusinessName').value.trim() || normData.domain;
+        const category = document.getElementById('inputCategory').value.trim() || 'General';
+        const countryCode = document.getElementById('inputCountryCode').value;
+        const rawPhone = document.getElementById('inputPhone').value.trim();
+        const fullPhone = rawPhone ? `${countryCode} ${rawPhone.replace(/^0+/, '')}` : '';
+        const selectedPlanTier = document.querySelector('input[name="selectedPlanTier"]:checked')?.value || '30';
+        const campaignName = document.getElementById('inputCampaignName').value.trim();
+        const campaignOffer = document.getElementById('inputCampaignOffer').value.trim();
+        const policy = document.getElementById('inputPolicy').value.trim();
+
+        let bizRecord;
+        if (existingSnap.exists()) {
+          bizRecord = existingSnap.data();
+          await updateDoc(bizRef, {
+            businessName,
+            category,
+            countryCode,
+            phone: fullPhone,
+            planTier: selectedPlanTier,
+            campaignName,
+            campaignOffer,
+            policy,
+            ownerEmail: email,
+            lastDeviceId: STATE.deviceId,
+            updatedAt: new Date().toISOString()
+          });
+          bizRecord = {
+            ...bizRecord,
+            businessName,
+            category,
+            countryCode,
+            phone: fullPhone,
+            planTier: selectedPlanTier,
+            campaignName,
+            campaignOffer,
+            policy,
+            ownerEmail: email
+          };
+        } else {
+          const deviceQuery = query(collection(db, 'businesses'), where('createdDeviceId', '==', STATE.deviceId));
+          const deviceDocs = await getDocs(deviceQuery);
+          const deviceAlreadyUsedTrial = !deviceDocs.empty;
+
+          bizRecord = {
+            workspaceId: wsId,
+            domain: normData.domain,
+            normalizedUrl: normData.normalizedUrl,
+            businessName,
+            category,
+            countryCode,
+            phone: fullPhone,
+            planTier: selectedPlanTier,
+            campaignName,
+            campaignOffer,
+            policy,
+            ownerEmail: email,
+            createdDeviceId: STATE.deviceId,
+            status: 'pending',
+            subscriptionExpiry: null,
+            trialLimit: deviceAlreadyUsedTrial ? 0 : 5,
+            trialCustomersUsed: [],
+            features: {
+              ai_support: true,
+              order_booking: selectedPlanTier === '40',
+              production_tracker: selectedPlanTier === '40',
+              catalog_sync: true,
+              campaign_widget: true
+            },
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(bizRef, bizRecord);
+        }
+
+        STATE.activeWorkspaceId = wsId;
+        STATE.activeBusiness = bizRecord;
+        updateTopStatusBadge();
+        updateCampaignIntegrationBoxes(bizRecord);
+        await loadWorkspaceProducts();
+
+        document.getElementById('catalogManagerCard').classList.remove('hidden');
+        document.getElementById('activeCatalogDomain').textContent = bizRecord.domain;
+        showToast('Business setup & contact number saved to Firebase!');
+      } catch (err) {
+        console.error(err);
+        showToast('Database connection error. Check Firebase config.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Submit Business Setup</span>';
       }
     };
 
-    // Seed initial payment proof in queue for Admin zoom inspection
-    state.paymentSubmissions.push({
-      id: 'PAY-1001',
-      tenantId: 'biz-nordic-eu',
-      businessName: 'Nordic Nest (nordicnest.eu)',
-      ownerName: 'Henrik Lindqvist',
-      email: 'henrik@nordicnest.eu',
-      planName: 'Pro Growth ($40/mo)',
-      method: 'SEPA / Wise / Payoneer',
-      referenceId: 'WISE-EU-774120',
-      fileName: 'nordicnest-sepa-receipt-hd.png',
-      fileSizeLabel: '5.6 MB (High-Res Proof)',
-      imageUrl: createSampleSvgDataUrl('SEPA Payment Receipt — €37 / $40 Pro', 'Ref: WISE-EU-774120 • Sender: Henrik Lindqvist', '#2563eb'),
-      submittedAt: new Date().toLocaleString(),
-      status: 'pending'
-    });
+    window.exitAdminMode = function() {
+      STATE.isAdmin = false;
+      document.getElementById('viewAdmin').classList.add('hidden');
+      document.getElementById('exitAdminBtn').classList.add('hidden');
+      document.getElementById('mainNavTabs').classList.remove('hidden');
+      document.getElementById('inputEmail').value = '';
+      window.switchTab('setup');
+    };
 
-    // Seed trial registry with existing tenants so re-trying with matching fields is caught
-    state.trialHistoryRegistry.push(
-      {
-        tenantId: 'biz-noor-pk',
-        ownerName: 'noor fatima',
-        mobile: '+923214455667',
-        whatsapp: '+923214455667',
-        email: 'noor@nooratelier.pk',
-        link: 'nooratelier.pk',
-        deviceId: deviceFingerprint
-      },
-      {
-        tenantId: 'biz-nordic-eu',
-        ownerName: 'henrik lindqvist',
-        mobile: '+46705550192',
-        whatsapp: '+46705550192',
-        email: 'henrik@nordicnest.eu',
-        link: 'nordicnest.eu',
-        deviceId: 'DEV-EU-88412A'
+    function isSubscriptionActive(biz) {
+      if (!biz) return false;
+      if (biz.status === 'active' && biz.subscriptionExpiry) {
+        return new Date(biz.subscriptionExpiry) > new Date();
       }
-    );
+      return false;
+    }
 
-    // =========================================================================
-    // 2. TOAST & MODAL HELPERS (NO alert() OR confirm())
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(title, message, tone = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const inner = document.getElementById('toastInner');
-      const icon = document.getElementById('toastIcon');
-      document.getElementById('toastTitle').textContent = title;
-      document.getElementById('toastMessage').textContent = message;
+    function canCollectOrders(biz) {
+      if (!biz) return false;
+      return biz.planTier === '40' && biz.features?.order_booking !== false;
+    }
 
-      inner.className = 'rounded-2xl border px-4 py-3 shadow-lg backdrop-blur flex items-start gap-3 ';
-      if (tone === 'success') {
-        inner.className += 'bg-emerald-50/95 border-emerald-200 text-emerald-950';
-        icon.textContent = '✅';
-      } else if (tone === 'warn') {
-        inner.className += 'bg-amber-50/95 border-amber-200 text-amber-950';
-        icon.textContent = '⚠️';
-      } else if (tone === 'error') {
-        inner.className += 'bg-rose-50/95 border-rose-200 text-rose-950';
-        icon.textContent = '🛑';
+    function updateTopStatusBadge() {
+      const badge = document.getElementById('statusBadge');
+      const biz = STATE.activeBusiness;
+      if (!biz) return;
+
+      const used = (biz.trialCustomersUsed || []).length;
+      const limit = biz.trialLimit ?? 5;
+      document.getElementById('trialCounterBadge').textContent = `Free Trial Customers: ${used} / ${limit}`;
+      document.getElementById('chatUsagePill').textContent = isSubscriptionActive(biz)
+        ? `Active $${biz.planTier || '30'} Plan`
+        : `Trial: ${used}/${limit} Customers`;
+
+      if (isSubscriptionActive(biz)) {
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = `$${biz.planTier || '30'} Plan Active (${biz.domain})`;
+      } else if (used < limit) {
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200';
+        badge.textContent = `Trial Active (${used}/${limit})`;
       } else {
-        inner.className += 'bg-white/95 border-slate-200 text-slate-900';
-        icon.textContent = 'ℹ️';
-      }
-
-      banner.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 4200);
-    }
-
-    function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
-    }
-
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      ['setup', 'storefront', 'admin', 'matrix'].forEach((t) => {
-        const viewEl = document.getElementById('view-' + t);
-        const btnEl = document.getElementById('tab-' + t);
-        if (t === tabName) {
-          viewEl.classList.remove('hidden');
-          btnEl.className = btnEl.className.replace('text-slate-600 hover:bg-slate-100 font-medium', '').replace('bg-blue-600 text-white shadow-xs font-semibold', '');
-          btnEl.classList.add('bg-blue-600', 'text-white', 'shadow-xs', 'font-semibold');
-        } else {
-          viewEl.classList.add('hidden');
-          btnEl.classList.remove('bg-blue-600', 'text-white', 'shadow-xs', 'font-semibold');
-          btnEl.classList.add('text-slate-600', 'hover:bg-slate-100', 'font-medium');
-        }
-      });
-
-      if (tabName === 'storefront' || tabName === 'setup') {
-        triggerPriorityExpiryPopUpIfNeeded('tab_visit');
-      }
-      renderAll();
-    }
-
-    function getCurrentTenant() {
-      return state.tenants[state.currentTenantId];
-    }
-
-    // Check if tenant's 1-month subscription has passed exact timestamp
-    function syncSubscriptionLifecycle(tenant) {
-      if (tenant.subscriptionStatus === 'approved_active' && tenant.expiresAt && Date.now() >= tenant.expiresAt) {
-        tenant.subscriptionStatus = 'expired';
-      }
-      if (tenant.subscriptionStatus === 'trial_active') {
-        const elapsed = Date.now() - tenant.trialStartedAt;
-        const oneDayMs = 24 * 60 * 60 * 1000;
-        if (tenant.trialCustomersSatisfied >= TRIAL_CUSTOMER_CAP || elapsed >= oneDayMs) {
-          tenant.subscriptionStatus = 'trial_locked';
-        }
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        badge.textContent = 'Pending Admin Approval';
       }
     }
 
-    function isToolOperationalForCustomers(tenant) {
-      syncSubscriptionLifecycle(tenant);
-      return tenant.subscriptionStatus === 'approved_active' || tenant.subscriptionStatus === 'trial_active';
+    async function loadWorkspaceProducts() {
+      if (!STATE.activeWorkspaceId) return;
+      const q = query(collection(db, 'products'), where('workspaceId', '==', STATE.activeWorkspaceId));
+      const snap = await getDocs(q);
+      STATE.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderProductsTable();
     }
 
-    // Feature #11: Priority repeat pop-ups when expiring soon or expired
-    function triggerPriorityExpiryPopUpIfNeeded(sourceAction = 'visit') {
-      const t = getCurrentTenant();
-      syncSubscriptionLifecycle(t);
-
-      const now = Date.now();
-      const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
-      const isExpiringSoon = t.subscriptionStatus === 'approved_active' && t.expiresAt && (t.expiresAt - now <= twoDaysMs);
-      const isExpired = t.subscriptionStatus === 'expired';
-      const isTrialLocked = t.subscriptionStatus === 'trial_locked';
-
-      if ((isExpired || isExpiringSoon || isTrialLocked) && !state.expiryModalDismissedForCurrentAlert) {
-        const modal = document.getElementById('expiryAlertModal');
-        const title = document.getElementById('expiryModalTitle');
-        const body = document.getElementById('expiryModalBody');
-        const channels = document.getElementById('expiryChannelsBox');
-
-        if (isExpired) {
-          title.textContent = '1-Month Subscription Expired & Link Unlinked';
-          body.textContent = `Your 1-month cycle for ${t.link} ended at the exact expiration minute. The live widget is unlinked until monthly payment ($30–$40) and Tool Admin approval are completed.`;
-        } else if (isTrialLocked) {
-          title.textContent = 'Free Trial Locked (4–5 Customer Cap / 1-Day Limit Reached)';
-          body.textContent = `Your trial handled ${t.trialCustomersSatisfied}/${TRIAL_CUSTOMER_CAP} customers and is now locked. Review your progress report and pay the monthly subscription ($30–$40) to continue.`;
-        } else {
-          title.textContent = 'Pre-Expiry Warning (Within 2–3 Days of Exact Expiry)';
-          body.textContent = `Your 1-month subscription for ${t.link} expires on ${new Date(t.expiresAt).toLocaleString()}. Renew early so your product chat buttons do not unlink.`;
-        }
-
-        channels.innerHTML = `
-          <div><strong>Triggered on:</strong> ${sourceAction.replace('_', ' ')}</div>
-          <div><strong>WhatsApp Notice:</strong> Sent to ${t.whatsapp || 'N/A'}</div>
-          <div><strong>Email Notice:</strong> Sent to ${t.email || 'N/A'}</div>
-          <div><strong>Platform Notice:</strong> Active priority pop-up on dashboard &amp; storefront</div>
-        `;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function dismissExpiryModalTemporarily() {
-      state.expiryModalDismissedForCurrentAlert = true;
-      const modal = document.getElementById('expiryAlertModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // 3. DEDICATED ADMIN EMAIL ROUTING & ANTI-BYPASS TRIAL LOGIC (FEATURES #2–#6, #17)
-    // =========================================================================
-    function quickAdminLogin() {
-      document.getElementById('bizEmailInput').value = DEDICATED_ADMIN_EMAIL;
-      showToast('Admin Email Filled', 'Click "Save Link & Continue" to open the Tool Admin Panel directly.', 'info');
-    }
-
-    function checkMultiSignalTrialReuse(candidate) {
-      const normName = (candidate.ownerName || '').trim().toLowerCase();
-      const normMobile = (candidate.mobile || '').replace(/\D/g, '');
-      const normWhatsapp = (candidate.whatsapp || '').replace(/\D/g, '');
-      const normEmail = (candidate.email || '').trim().toLowerCase();
-      const normLink = normalizeUrl(candidate.link);
-
-      for (const rec of state.trialHistoryRegistry) {
-        if (normEmail && rec.email && normEmail === rec.email) {
-          return { matched: true, reason: `Email "${candidate.email}" matches a prior trial/account record.` };
-        }
-        if (normLink && rec.link && normLink === rec.link) {
-          return { matched: true, reason: `Business link "${normLink}" was already registered for a trial/account.` };
-        }
-        if (normMobile && normMobile.length >= 6 && rec.mobile && normMobile === rec.mobile) {
-          return { matched: true, reason: `Mobile number "${candidate.mobile}" already exists in saved records.` };
-        }
-        if (normWhatsapp && normWhatsapp.length >= 6 && rec.whatsapp && normWhatsapp === rec.whatsapp) {
-          return { matched: true, reason: `WhatsApp number "${candidate.whatsapp}" already exists in saved records.` };
-        }
-        if (normName && normName.length >= 3 && rec.ownerName && normName === rec.ownerName) {
-          return { matched: true, reason: `Owner name "${candidate.ownerName}" matches an existing record.` };
-        }
-        if (candidate.deviceId && rec.deviceId && candidate.deviceId === rec.deviceId && rec.tenantId !== candidate.tenantId) {
-          return { matched: true, reason: `Device ID (${candidate.deviceId}) already used a trial/account on this device.` };
-        }
-      }
-      return { matched: false, reason: '' };
-    }
-
-    function handleLinkOrAdminSubmit(event) {
-      event.preventDefault();
-      const emailRaw = document.getElementById('bizEmailInput').value.trim();
-      const emailLower = emailRaw.toLowerCase();
-
-      // Feature #3: Dedicated Admin Email Direct Routing (no link/mobile/form required)
-      if (emailLower === DEDICATED_ADMIN_EMAIL.toLowerCase()) {
-        showToast('Tool Admin Recognized', 'Routing directly to Tool Admin Panel via dedicated admin email.', 'success');
-        switchTab('admin');
+    window.handleAddProduct = async function(e) {
+      e.preventDefault();
+      if (!STATE.activeWorkspaceId) {
+        showToast('Submit your business link first.');
         return;
       }
+      const name = document.getElementById('prodName').value.trim();
+      const price = document.getElementById('prodPrice').value.trim();
+      const stock = document.getElementById('prodStock').value.trim() || 'In Stock';
+      const description = document.getElementById('prodDesc').value.trim();
 
-      // Non-admin business owner flow
-      const linkRaw = document.getElementById('bizLinkInput').value.trim();
-      const normLink = normalizeUrl(linkRaw);
-      if (!normLink) {
-        showToast('Business Link Required', 'Please paste your website, app, or platform link to link your business.', 'warn');
-        return;
-      }
-
-      const ownerName = document.getElementById('bizOwnerInput').value.trim() || 'Business Owner';
-      const mobile = document.getElementById('bizMobileInput').value.trim();
-      const whatsapp = document.getElementById('bizWhatsappInput').value.trim() || mobile;
-      const category = document.getElementById('bizCategoryInput').value.trim() || 'Online Store';
-      const policyText = document.getElementById('bizPolicyInput').value.trim() ||
-        'Standard shipping available. COD and advance rules apply as configured by the business owner.';
-      const rawFaqs = document.getElementById('bizFaqInput').value.trim();
-
-      const parsedFaqs = rawFaqs
-        ? rawFaqs.split('\n').map((line) => {
-            const parts = line.split('=>');
-            return parts.length >= 2
-              ? { q: parts[0].trim().toLowerCase(), a: parts.slice(1).join('=>').trim() }
-              : null;
-          }).filter(Boolean)
-        : [];
-
-      // Check if an existing tenant with this normalized link already exists
-      const existingTenant = Object.values(state.tenants).find((t) => t.normalizedLink === normLink);
-      if (existingTenant) {
-        existingTenant.ownerName = ownerName;
-        existingTenant.mobile = mobile || existingTenant.mobile;
-        existingTenant.whatsapp = whatsapp || existingTenant.whatsapp;
-        existingTenant.email = emailRaw;
-        existingTenant.category = category;
-        existingTenant.policyText = policyText;
-        if (parsedFaqs.length) existingTenant.faqs = parsedFaqs;
-        state.currentTenantId = existingTenant.id;
-        state.expiryModalDismissedForCurrentAlert = false;
-
-        syncSubscriptionLifecycle(existingTenant);
-        if (existingTenant.subscriptionStatus === 'trial_locked' || existingTenant.subscriptionStatus === 'expired') {
-          showToast('Existing Business Link Detected', 'Prior trial/subscription limit applies. Monthly payment & Admin approval required.', 'warn');
-          openPaymentModal(`Business link "${normLink}" already has a prior record. Complete monthly subscription ($30–$40) for 1-month active service.`);
-        } else {
-          showToast('Business Updated', `Saved settings for ${normLink}.`, 'success');
-        }
-        renderAll();
-        return;
-      }
-
-      // New link submitted: check multi-signal anti-bypass against all prior records & device fingerprint
-      const newId = 'biz-' + Date.now().toString(36);
-      const matchCheck = checkMultiSignalTrialReuse({
-        tenantId: newId,
-        ownerName,
-        mobile,
-        whatsapp,
-        email: emailLower,
-        link: normLink,
-        deviceId: deviceFingerprint
-      });
-
-      const initialStatus = matchCheck.matched ? 'trial_locked' : 'trial_active';
-
-      const newTenant = {
-        id: newId,
-        ownerName,
-        mobile,
-        whatsapp,
-        email: emailRaw,
-        link: linkRaw.startsWith('http') ? linkRaw : 'https://' + normLink,
-        normalizedLink: normLink,
-        category,
-        policyText,
-        faqs: parsedFaqs.length ? parsedFaqs : [
-          { q: 'shipping', a: policyText },
-          { q: 'cod', a: policyText }
-        ],
-        allowedFeatures: {
-          auto_chat_buttons: true,
-          visitor_confirm: true,
-          screenshot_match: true,
-          priority_qa: true,
-          chat_order_booking: true,
-          production_alerts: true,
-          trial_expiry_notices: true
-        },
-        subscriptionStatus: initialStatus,
-        planName: 'Starter ($30/mo)',
-        trialCustomersSatisfied: matchCheck.matched ? TRIAL_CUSTOMER_CAP : 0,
-        trialStartedAt: Date.now(),
-        approvedAt: null,
-        expiresAt: null,
-        deviceId: deviceFingerprint,
-        products: [
-          {
-            serial: 'AUTO-PRD-901',
-            title: `${category} Featured Item`,
-            price: '$45 / PKR 12,500',
-            spec: `Featured item from ${normLink}. ${policyText}`,
-            url: `https://${normLink}/products/featured-item`
-          },
-          {
-            serial: 'AUTO-PRD-902',
-            title: `${category} Signature Edition`,
-            price: '$68 / PKR 18,900',
-            spec: `Signature edition from ${normLink} with quality guarantee and order tracking.`,
-            url: `https://${normLink}/products/signature-edition`
-          }
-        ],
-        viewedSerials: [],
-        activeProductSerial: null,
-        awaitingConfirmationForSerial: null,
-        awaitingScreenshotForQuestion: null,
-        messages: [
-          {
-            sender: 'ai',
-            text: `AI Assistant connected to ${normLink}. Ask about products, shipping/COD, or place an order directly in chat.`,
-            time: 'Just now'
-          }
-        ],
-        newQuestionsQueue: [],
-        orders: []
-      };
-
-      state.tenants[newId] = newTenant;
-      state.currentTenantId = newId;
-      state.expiryModalDismissedForCurrentAlert = false;
-
-      // Save all submitted fields + device fingerprint in anti-bypass registry
-      state.trialHistoryRegistry.push({
-        tenantId: newId,
-        ownerName: ownerName.trim().toLowerCase(),
-        mobile: (mobile || '').replace(/\D/g, ''),
-        whatsapp: (whatsapp || '').replace(/\D/g, ''),
-        email: emailLower,
-        link: normLink,
-        deviceId: deviceFingerprint
-      });
-
-      if (matchCheck.matched) {
-        showToast('Free Trial Denied (Anti-Bypass Lock)', matchCheck.reason, 'error');
-        openPaymentModal(`Free trial not granted: ${matchCheck.reason} Please submit monthly subscription proof ($30–$40) for Tool Admin approval.`);
-      } else {
-        showToast('1-Day / 4–5 Customer Trial Ready', `Link ${normLink} saved. Trial allows up to ${TRIAL_CUSTOMER_CAP} satisfied customers within 1 day.`, 'success');
-      }
-
-      renderAll();
-    }
-
-    function toggleFeatureAllow(featureId) {
-      const t = getCurrentTenant();
-      t.allowedFeatures[featureId] = !t.allowedFeatures[featureId];
-      showToast(
-        'Feature Permission Updated',
-        `${featureId.replace(/_/g, ' ')} is now ${t.allowedFeatures[featureId] ? 'ALLOWED' : 'NOT ALLOWED'}. Remember: "Allow" alone does not activate live service until trial/approval.`,
-        'info'
-      );
-      renderFeatureChecklist();
-    }
-
-    function allowAllFeatures(val) {
-      const t = getCurrentTenant();
-      FEATURE_DEFINITIONS.forEach((f) => {
-        t.allowedFeatures[f.id] = val;
-      });
-      showToast('All Features Allowed', 'Permission recorded for all features. Submit payment & get Admin approval for full 1-month service.', 'success');
-      renderFeatureChecklist();
-    }
-
-    // =========================================================================
-    // 4. PAYMENT MODAL ($30–$40), 5MB+ PROOF & ADMIN ZOOM VIEWER (FEATURES #7–#10)
-    // =========================================================================
-    function openPaymentModal(noticeText) {
-      if (noticeText) {
-        document.getElementById('paymentContextNotice').textContent = noticeText;
-      }
-      const modal = document.getElementById('paymentModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePaymentModal() {
-      const modal = document.getElementById('paymentModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function selectPlan(name, price) {
-      state.selectedPlan = { name, price };
-      const c30 = document.getElementById('planCard30');
-      const c40 = document.getElementById('planCard40');
-      if (price === 30) {
-        c30.className = 'cursor-pointer rounded-2xl border-2 border-blue-500 bg-blue-50/40 p-4 transition';
-        c40.className = 'cursor-pointer rounded-2xl border border-slate-200 bg-white hover:border-blue-300 p-4 transition';
-      } else {
-        c40.className = 'cursor-pointer rounded-2xl border-2 border-indigo-500 bg-indigo-50/40 p-4 transition';
-        c30.className = 'cursor-pointer rounded-2xl border border-slate-200 bg-white hover:border-blue-300 p-4 transition';
-      }
-    }
-
-    function attachSampleHighResProof() {
-      const t = getCurrentTenant();
-      state.pendingProofDraft = {
-        fileName: `${t.normalizedLink}-payment-proof-5.4mb.png`,
-        fileSizeLabel: '5.42 MB (Accepted • >150KB / 5MB+ Ready)',
-        imageUrl: createSampleSvgDataUrl(
-          `Payment Proof — ${state.selectedPlan.name}`,
-          `Business: ${t.normalizedLink} • Owner: ${t.ownerName}`,
-          '#059669'
-        )
-      };
-      document.getElementById('proofFileMeta').textContent = `${state.pendingProofDraft.fileName} (${state.pendingProofDraft.fileSizeLabel})`;
-      const wrap = document.getElementById('proofPreviewWrap');
-      document.getElementById('proofThumbImg').src = state.pendingProofDraft.imageUrl;
-      wrap.classList.remove('hidden');
-      showToast('5.42 MB Proof Attached', 'Ready to submit for Tool Admin zoom inspection and approval.', 'success');
-    }
-
-    function handlePaymentProofSelection(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      const sizeLabel = `${sizeMB} MB (${file.type || 'image/any'}) — Accepted`;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        state.pendingProofDraft = {
-          fileName: file.name,
-          fileSizeLabel: sizeLabel,
-          imageUrl: e.target.result
-        };
-        document.getElementById('proofFileMeta').textContent = `${file.name} • ${sizeLabel}`;
-        const wrap = document.getElementById('proofPreviewWrap');
-        document.getElementById('proofThumbImg').src = e.target.result;
-        wrap.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function submitPaymentProof() {
-      const t = getCurrentTenant();
-      const method = document.getElementById('paymentMethodInput').value;
-      const refId = document.getElementById('paymentRefInput').value.trim() || ('REF-' + Math.floor(100000 + Math.random() * 900000));
-
-      if (!state.pendingProofDraft) {
-        attachSampleHighResProof();
-      }
-
-      const submission = {
-        id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
-        tenantId: t.id,
-        businessName: `${t.category} (${t.normalizedLink})`,
-        ownerName: t.ownerName,
-        email: t.email,
-        planName: state.selectedPlan.name,
-        method,
-        referenceId: refId,
-        fileName: state.pendingProofDraft.fileName,
-        fileSizeLabel: state.pendingProofDraft.fileSizeLabel,
-        imageUrl: state.pendingProofDraft.imageUrl,
-        submittedAt: new Date().toLocaleString(),
-        status: 'pending'
-      };
-
-      state.paymentSubmissions.unshift(submission);
-      state.selectedAdminProofTenantId = t.id;
-      t.subscriptionStatus = 'pending_approval';
-      t.planName = state.selectedPlan.name;
-      state.pendingProofDraft = null;
-      document.getElementById('paymentFileInput').value = '';
-      document.getElementById('proofPreviewWrap').classList.add('hidden');
-      document.getElementById('paymentRefInput').value = '';
-
-      closePaymentModal();
-      showToast('Payment Proof Sent to Tool Admin', `Submission ${submission.id} queued. Tool remains locked until Tool Admin approves.`, 'info');
-      renderAll();
-    }
-
-    // Admin Actions: Approve (starts exact 1-month timer), Extend 1 Month, Reject
-    function adminApproveTenant(tenantId, submissionId = null) {
-      const t = state.tenants[tenantId];
-      if (!t) return;
-      const now = Date.now();
-      t.subscriptionStatus = 'approved_active';
-      t.approvedAt = now;
-      t.expiresAt = now + ONE_MONTH_MS;
-      state.expiryModalDismissedForCurrentAlert = false;
-
-      if (submissionId) {
-        const sub = state.paymentSubmissions.find((s) => s.id === submissionId);
-        if (sub) sub.status = 'approved';
-      }
-
-      showToast(
-        'Approved — Exact 1-Month Timer Started',
-        `${t.normalizedLink} is now active until ${new Date(t.expiresAt).toLocaleString()} (exact minute). Auto product chat buttons enabled.`,
-        'success'
-      );
-      renderAll();
-    }
-
-    function adminExtendOneMonth(tenantId) {
-      const t = state.tenants[tenantId];
-      if (!t) return;
-      const baseTime = (t.expiresAt && t.expiresAt > Date.now()) ? t.expiresAt : Date.now();
-      t.subscriptionStatus = 'approved_active';
-      t.approvedAt = t.approvedAt || Date.now();
-      t.expiresAt = baseTime + ONE_MONTH_MS;
-      state.expiryModalDismissedForCurrentAlert = false;
-
-      showToast('Extended by 1 Month', `New exact expiry for ${t.normalizedLink}: ${new Date(t.expiresAt).toLocaleString()}.`, 'success');
-      renderAll();
-    }
-
-    function adminRejectTenant(tenantId, submissionId = null) {
-      const t = state.tenants[tenantId];
-      if (!t) return;
-      t.subscriptionStatus = 'trial_locked';
-      if (submissionId) {
-        const sub = state.paymentSubmissions.find((s) => s.id === submissionId);
-        if (sub) sub.status = 'rejected';
-      }
-      showToast('Payment Rejected', `Proof for ${t.normalizedLink} was rejected; tool stays locked.`, 'warn');
-      renderAll();
-    }
-
-    // Demo simulator buttons to test exact expiry / pre-expiry / trial cap
-    function simulateExactExpiryNow() {
-      const t = getCurrentTenant();
-      t.subscriptionStatus = 'expired';
-      t.expiresAt = Date.now() - 60000;
-      state.expiryModalDismissedForCurrentAlert = false;
-      showToast('Exact Expiry Simulated', `${t.normalizedLink} expired at exact minute & unlinked from live chat.`, 'error');
-      triggerPriorityExpiryPopUpIfNeeded('exact_expiry_minute');
-      renderAll();
-    }
-
-    function simulatePreExpiryWarning() {
-      const t = getCurrentTenant();
-      t.subscriptionStatus = 'approved_active';
-      t.approvedAt = Date.now() - (28 * 24 * 60 * 60 * 1000);
-      t.expiresAt = Date.now() + (2 * 24 * 60 * 60 * 1000);
-      state.expiryModalDismissedForCurrentAlert = false;
-      showToast('Pre-Expiry Window Simulated', `2 days left until exact expiry for ${t.normalizedLink}.`, 'warn');
-      triggerPriorityExpiryPopUpIfNeeded('pre_expiry_2_days');
-      renderAll();
-    }
-
-    // Zoom & Pan controls for Admin Proof Viewer
-    function selectProofForZoom(tenantId) {
-      state.selectedAdminProofTenantId = tenantId;
-      resetZoom();
-      renderAdminPanel();
-    }
-
-    function adjustZoom(delta) {
-      state.zoomLevel = Math.min(4, Math.max(0.5, Number((state.zoomLevel + delta).toFixed(2))));
-      applyZoomTransform();
-    }
-
-    function resetZoom() {
-      state.zoomLevel = 1;
-      state.panOffset = { x: 0, y: 0 };
-      applyZoomTransform();
-    }
-
-    function applyZoomTransform() {
-      const img = document.getElementById('zoomProofImage');
-      if (!img) return;
-      img.style.transform = `translate(${state.panOffset.x}px, ${state.panOffset.y}px) scale(${state.zoomLevel})`;
-      document.getElementById('zoomPercentLabel').textContent = Math.round(state.zoomLevel * 100) + '%';
-    }
-
-    function startPan(e) {
-      if (state.zoomLevel <= 1) return;
-      state.isPanning = true;
-      state.panStart = { x: e.clientX - state.panOffset.x, y: e.clientY - state.panOffset.y };
-    }
-
-    function doPan(e) {
-      if (!state.isPanning) return;
-      state.panOffset = { x: e.clientX - state.panStart.x, y: e.clientY - state.panStart.y };
-      applyZoomTransform();
-    }
-
-    function endPan() {
-      state.isPanning = false;
-    }
-
-    // =========================================================================
-    // 5. STOREFRONT, AUTO PRODUCT CHAT BUTTONS, SCREENSHOT MATCH & CHAT ORDERS
-    // =========================================================================
-    function addProductToCurrentBusiness() {
-      const t = getCurrentTenant();
-      const titleInput = document.getElementById('newProdTitle');
-      const priceInput = document.getElementById('newProdPrice');
-      const title = titleInput.value.trim();
-      const price = priceInput.value.trim() || '$35';
-      if (!title) {
-        showToast('Enter Product Name', 'Please enter a product title to add it with an auto serial number.', 'warn');
-        return;
-      }
-      const nextNum = 100 + t.products.length + Math.floor(Math.random() * 800);
-      const serial = `AUTO-PRD-${nextNum}`;
-      t.products.push({
-        serial,
-        title,
+      const newProd = {
+        workspaceId: STATE.activeWorkspaceId,
+        domain: STATE.activeBusiness.domain,
+        name,
         price,
-        spec: `${title} (${serial}) — verified catalog item with standard shipping & order support.`,
-        url: `${t.link}/products/${serial.toLowerCase()}`
-      });
-      titleInput.value = '';
-      priceInput.value = '';
-      showToast('Product Added with Auto Serial', `Assigned ${serial} to "${title}".`, 'success');
-      renderStorefront();
-    }
-
-    function routeToProductChatLine(serial) {
-      const t = getCurrentTenant();
-      syncSubscriptionLifecycle(t);
-      if (!isToolOperationalForCustomers(t)) {
-        showToast('Tool Locked / Expired', 'Subscription or trial is not active. Renewal & Admin approval required.', 'error');
-        triggerPriorityExpiryPopUpIfNeeded('product_chat_button');
-        return;
-      }
-
-      const prod = t.products.find((p) => p.serial === serial);
-      if (!prod) return;
-
-      if (!t.viewedSerials.includes(serial)) {
-        t.viewedSerials.push(serial);
-      }
-      t.activeProductSerial = serial;
-      t.awaitingConfirmationForSerial = serial;
-
-      t.messages.push({
-        sender: 'ai',
-        text: `[Direct Line • ${prod.serial}] You clicked Chat on "${prod.title}" (${prod.price}). Are you asking about this product? / کیا آپ اسی پروڈکٹ کے بارے میں پوچھ رہے ہیں؟ (Reply "Yes" / "ہاں")`,
-        time: 'Now'
-      });
-
-      renderStorefront();
-    }
-
-    function openGeneralChatLine() {
-      const t = getCurrentTenant();
-      t.activeProductSerial = null;
-      t.awaitingConfirmationForSerial = null;
-      t.messages.push({
-        sender: 'ai',
-        text: `Switched to General AI Support Line for ${t.normalizedLink}. Ask your question or match a product screenshot.`,
-        time: 'Now'
-      });
-      renderStorefront();
-    }
-
-    function matchProductByScreenshot() {
-      const t = getCurrentTenant();
-      const select = document.getElementById('screenshotMatchSelect');
-      const chosenSerial = select.value;
-      if (!chosenSerial) {
-        showToast('Select Product to Match', 'Pick the product shown in the customer screenshot to match it.', 'warn');
-        return;
-      }
-      const prod = t.products.find((p) => p.serial === chosenSerial);
-      if (!prod) return;
-
-      t.activeProductSerial = prod.serial;
-      t.awaitingConfirmationForSerial = null;
-      const pendingQ = t.awaitingScreenshotForQuestion;
-      t.awaitingScreenshotForQuestion = null;
-
-      t.messages.push({
-        sender: 'user',
-        text: `[Uploaded Product Screenshot] Matched to ${prod.serial}: ${prod.title}`,
-        time: 'Now'
-      });
-
-      const answerText = pendingQ
-        ? `Matched screenshot to **${prod.title}** (${prod.serial}, ${prod.price}). Answering your question ("${pendingQ}"): ${prod.spec} ${t.policyText}`
-        : `Matched screenshot to **${prod.title}** (${prod.serial}, ${prod.price}). ${prod.spec}`;
-
-      t.messages.push({
-        sender: 'ai',
-        text: answerText,
-        time: 'Now'
-      });
-      select.value = '';
-      renderStorefront();
-    }
-
-    function generatePriorityAnswer(tenant, questionText) {
-      const q = questionText.toLowerCase();
-      const activeProd = tenant.products.find((p) => p.serial === tenant.activeProductSerial);
-
-      // Step 1: Saved FAQs & Policies (Shipping, Advance/COD, Custom Q&A)
-      for (const faq of tenant.faqs) {
-        const keywords = faq.q.split(/\s+/).filter((w) => w.length > 3);
-        if (keywords.some((kw) => q.includes(kw)) || q.includes(faq.q)) {
-          return { answered: true, text: `[Policy/FAQ] ${faq.a}` };
-        }
-      }
-      if (q.includes('ship') || q.includes('delivery') || q.includes('cod') || q.includes('advance') || q.includes('شپنگ') || q.includes('ایڈوانس')) {
-        return { answered: true, text: `[Shipping & Payment Policy] ${tenant.policyText}` };
-      }
-
-      // Step 2: Product Specification (if product line active or mentioned)
-      if (activeProd && (q.includes('price') || q.includes('cost') || q.includes('detail') || q.includes('spec') || q.includes('size') || q.includes('material') || q.includes('making') || q.includes('قیمت'))) {
-        return {
-          answered: true,
-          text: `[Product Spec • ${activeProd.serial}] ${activeProd.title} is ${activeProd.price}. ${activeProd.spec}`
-        };
-      }
-
-      // Order / Making status lookup
-      if (q.includes('order') || q.includes('making') || q.includes('status') || q.includes('آرڈر')) {
-        if (tenant.orders.length > 0) {
-          const latest = tenant.orders[0];
-          const remDays = Math.max(0, latest.totalMakingDays - latest.daysElapsed);
-          return {
-            answered: true,
-            text: `[Order & Making Status • ${latest.id}] ${latest.productTitle} for ${latest.customerName} is currently in "${latest.makingStage}" (${latest.daysElapsed}/${latest.totalMakingDays} days elapsed, ~${remDays} day(s) remaining).`
-          };
-        }
-      }
-
-      // Step 3: Unknown question -> log into New Questions Queue rather than guessing
-      tenant.newQuestionsQueue.push({
-        id: 'Q-' + (tenant.newQuestionsQueue.length + 101),
-        question: questionText,
-        productSerial: activeProd ? activeProd.serial : 'GENERAL',
-        time: new Date().toLocaleTimeString()
-      });
-
-      return {
-        answered: false,
-        text: `I have logged your new question ("${questionText}") into the business's New Questions list so the owner can provide an exact verified answer without guessing. You can also book an order directly via "+ Order".`
+        stock,
+        description,
+        createdAt: new Date().toISOString()
       };
-    }
 
-    function handleCustomerChatSubmit(event) {
-      event.preventDefault();
-      const t = getCurrentTenant();
-      syncSubscriptionLifecycle(t);
+      const docRef = await addDoc(collection(db, 'products'), newProd);
+      STATE.products.push({ id: docRef.id, ...newProd });
+      renderProductsTable();
+      e.target.reset();
+      showToast('Product saved to cloud catalog.');
+    };
 
-      if (!isToolOperationalForCustomers(t)) {
-        showToast('Chat Locked / Expired', 'Active subscription or trial is required to serve customers.', 'error');
-        triggerPriorityExpiryPopUpIfNeeded('customer_chat');
+    function renderProductsTable() {
+      const tbody = document.getElementById('productTableBody');
+      if (STATE.products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-400">No products added yet.</td></tr>';
         return;
       }
-
-      const input = document.getElementById('customerChatInput');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-
-      t.messages.push({ sender: 'user', text, time: 'Now' });
-
-      const lower = text.toLowerCase();
-      // Handle product confirmation ("Yes" / "ہاں")
-      if (t.awaitingConfirmationForSerial) {
-        const prod = t.products.find((p) => p.serial === t.awaitingConfirmationForSerial);
-        if (['yes', 'yeah', 'yep', 'haan', 'ہاں', 'جی'].some((k) => lower.includes(k))) {
-          t.awaitingConfirmationForSerial = null;
-          t.messages.push({
-            sender: 'ai',
-            text: `Confirmed! We are discussing **${prod.title}** (${prod.serial}, ${prod.price}). ${prod.spec} How can I help you with this item?`,
-            time: 'Now'
-          });
-          incrementTrialCustomerIfApplicable(t);
-          renderAll();
-          return;
-        }
-      }
-
-      // If 20+ items viewed from general chat and no active product selected, prompt screenshot match
-      if (!t.activeProductSerial && t.viewedSerials.length >= 20) {
-        t.awaitingScreenshotForQuestion = text;
-        t.messages.push({
-          sender: 'ai',
-          text: `You have browsed ${t.viewedSerials.length} products. Please match/upload a product screenshot using the "Product Screenshot Match" bar below so I answer for the exact item.`,
-          time: 'Now'
-        });
-        renderStorefront();
-        return;
-      }
-
-      const reply = generatePriorityAnswer(t, text);
-      t.messages.push({ sender: 'ai', text: reply.text, time: 'Now' });
-      incrementTrialCustomerIfApplicable(t);
-      renderAll();
-    }
-
-    function incrementTrialCustomerIfApplicable(tenant) {
-      if (tenant.subscriptionStatus === 'trial_active') {
-        tenant.trialCustomersSatisfied += 1;
-        if (tenant.trialCustomersSatisfied >= TRIAL_CUSTOMER_CAP) {
-          tenant.subscriptionStatus = 'trial_locked';
-          tenant.messages.push({
-            sender: 'ai',
-            text: `Trial cap of ${TRIAL_CUSTOMER_CAP} satisfied customers reached. Tool is now locked until monthly subscription ($30–$40) & Tool Admin approval.`,
-            time: 'Now'
-          });
-          showToast('Trial Auto-Locked (5/5 Customers)', `Progress report ready for ${tenant.normalizedLink}. Monthly payment required to continue.`, 'warn');
-        }
-      }
-    }
-
-    function toggleOrderBookingPanel(forceState = null) {
-      const panel = document.getElementById('orderBookingPanel');
-      const shouldOpen = forceState !== null ? forceState : panel.classList.contains('hidden');
-      if (shouldOpen) {
-        const t = getCurrentTenant();
-        const activeProd = t.products.find((p) => p.serial === t.activeProductSerial) || t.products[0];
-        document.getElementById('orderTargetProductLabel').textContent = activeProd
-          ? `Product: ${activeProd.title} (${activeProd.serial} • ${activeProd.price})`
-          : 'Product: Store Item';
-        panel.classList.remove('hidden');
-      } else {
-        panel.classList.add('hidden');
-      }
-    }
-
-    function submitChatOrder() {
-      const t = getCurrentTenant();
-      const name = document.getElementById('orderCustName').value.trim();
-      const phone = document.getElementById('orderCustPhone').value.trim();
-      const address = document.getElementById('orderCustAddress').value.trim();
-
-      if (!name || !phone || !address) {
-        showToast('Missing Order Details', 'Please enter Customer Name, Mobile Number, and Full Delivery Address.', 'warn');
-        return;
-      }
-
-      const activeProd = t.products.find((p) => p.serial === t.activeProductSerial) || t.products[0];
-      const orderId = 'ORD-' + Math.floor(100 + Math.random() * 900);
-
-      t.orders.unshift({
-        id: orderId,
-        customerName: name,
-        mobile: phone,
-        address,
-        productTitle: activeProd ? activeProd.title : 'Store Product',
-        serial: activeProd ? activeProd.serial : 'AUTO-PRD-000',
-        makingStage: 'Order Received — Awaiting Owner Confirmation',
-        totalMakingDays: 5,
-        daysElapsed: 0,
-        createdAt: 'Just now'
-      });
-
-      t.messages.push({
-        sender: 'ai',
-        text: `Order **${orderId}** booked for **${name}** (${phone}) to *${address}* for **${activeProd ? activeProd.title : 'selected item'}**. Owner alert dispatched via WhatsApp (${t.whatsapp}) & Email (${t.email}) to confirm and deliver.`,
-        time: 'Now'
-      });
-
-      document.getElementById('orderCustName').value = '';
-      document.getElementById('orderCustPhone').value = '';
-      document.getElementById('orderCustAddress').value = '';
-      toggleOrderBookingPanel(false);
-      incrementTrialCustomerIfApplicable(t);
-
-      showToast('Order Booked & Owner Notified', `Order ${orderId} sent to ${t.ownerName} (${t.whatsapp}).`, 'success');
-      renderAll();
-    }
-
-    function advanceOrderMakingDay(orderId) {
-      const t = getCurrentTenant();
-      const ord = t.orders.find((o) => o.id === orderId);
-      if (!ord) return;
-      ord.daysElapsed = Math.min(ord.totalMakingDays, ord.daysElapsed + 1);
-      const remaining = ord.totalMakingDays - ord.daysElapsed;
-      if (remaining === 0) {
-        ord.makingStage = 'Ready for Dispatch / Delivery';
-      } else if (remaining <= 1) {
-        ord.makingStage = 'Final Finishing — Deadline Approaching';
-        showToast('Deadline Alert Sent to Owner', `Order ${ord.id} (${ord.productTitle}) has only ${remaining} day left before delivery timeline!`, 'warn');
-      } else {
-        ord.makingStage = 'Production / Crafting in Progress';
-      }
-      renderStorefront();
-    }
-
-    // =========================================================================
-    // 6. RENDER FUNCTIONS
-    // =========================================================================
-    function renderAll() {
-      const t = getCurrentTenant();
-      syncSubscriptionLifecycle(t);
-
-      document.getElementById('deviceIdBadge').textContent = deviceFingerprint;
-      renderTopStatusPill(t);
-      renderBusinessSwitcher();
-      renderTenantStatusAndProgress(t);
-      renderFeatureChecklist();
-      renderStorefront();
-      renderAdminPanel();
-      renderFeaturesMatrix();
-    }
-
-    function renderTopStatusPill(t) {
-      const pill = document.getElementById('activeStatusPill');
-      const map = {
-        approved_active: { label: `Active (1-Mo Paid • ${t.normalizedLink})`, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-        trial_active: { label: `Trial (${t.trialCustomersSatisfied}/${TRIAL_CUSTOMER_CAP} Users • Max 1d)`, cls: 'bg-blue-50 text-blue-800 border-blue-200' },
-        pending_approval: { label: 'Pending Admin Approval', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-        trial_locked: { label: 'Trial Locked — Payment Required', cls: 'bg-rose-50 text-rose-800 border-rose-200' },
-        expired: { label: 'Expired & Unlinked', cls: 'bg-slate-200 text-slate-800 border-slate-300' }
-      };
-      const cfg = map[t.subscriptionStatus] || map.trial_locked;
-      pill.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${cfg.cls}`;
-      pill.textContent = cfg.label;
-
-      const pendingCount = state.paymentSubmissions.filter((p) => p.status === 'pending').length;
-      document.getElementById('pendingBadge').textContent = pendingCount;
-    }
-
-    function renderBusinessSwitcher() {
-      const container = document.getElementById('businessSwitcherList');
-      container.innerHTML = '';
-      Object.values(state.tenants).forEach((biz) => {
-        const isSelected = biz.id === state.currentTenantId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => {
-          state.currentTenantId = biz.id;
-          state.expiryModalDismissedForCurrentAlert = false;
-          renderAll();
-        };
-        btn.className = `px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${
-          isSelected
-            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-            : 'bg-calm-bg hover:bg-slate-100 text-slate-700 border-slate-200'
-        }`;
-        btn.textContent = `${biz.normalizedLink}`;
-        container.appendChild(btn);
-      });
-    }
-
-    function renderTenantStatusAndProgress(t) {
-      const expiryStr = t.expiresAt ? new Date(t.expiresAt).toLocaleString() : 'Not yet activated';
-      const statusCard = document.getElementById('tenantStatusCard');
-      statusCard.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Link &amp; Subscription</span>
-            <h3 class="text-base font-bold text-slate-900 mt-0.5">${t.link}</h3>
-            <p class="text-xs text-slate-500">${t.category} • Owner: ${t.ownerName}</p>
-          </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-calm-soft text-slate-800">${t.planName}</span>
-        </div>
-
-        <div class="rounded-2xl bg-calm-bg p-3.5 text-xs space-y-1.5 border border-slate-200/60">
-          <div class="flex justify-between"><span class="text-slate-500">WhatsApp / Mobile:</span><span class="font-medium text-slate-800">${t.whatsapp || '-'} / ${t.mobile || '-'}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Business Email:</span><span class="font-medium text-slate-800">${t.email}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Exact 1-Month Expiry:</span><span class="font-semibold text-slate-900">${expiryStr}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Trial Customer Cap:</span><span class="font-semibold text-slate-900">${t.trialCustomersSatisfied} / ${TRIAL_CUSTOMER_CAP} (Max 1 Day)</span></div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button onclick="openPaymentModal('Monthly fee is $30–$40 for a strict 1-month cycle. Upload any-format proof (up to 5MB+) for Tool Admin approval.')" class="flex-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">
-            Pay / Renew ($30–$40)
-          </button>
-          <button onclick="simulatePreExpiryWarning()" class="px-3 py-2 rounded-xl text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">
-            Test 2d Warning
-          </button>
-          <button onclick="simulateExactExpiryNow()" class="px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200">
-            Test Exact Expiry
-          </button>
-        </div>
-      `;
-
-      const progCard = document.getElementById('progressReportCard');
-      const isLocked = t.subscriptionStatus === 'trial_locked' || t.subscriptionStatus === 'expired';
-      progCard.innerHTML = `
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Tool Progress Report</h3>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isLocked ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
-            ${isLocked ? 'Locked — Action Needed' : 'Tracking Live'}
-          </span>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="rounded-2xl bg-calm-bg p-3 border border-slate-200/60">
-            <div class="text-lg font-bold text-slate-900">${t.trialCustomersSatisfied}/${TRIAL_CUSTOMER_CAP}</div>
-            <div class="text-[11px] text-slate-500">Trial Users</div>
-          </div>
-          <div class="rounded-2xl bg-calm-bg p-3 border border-slate-200/60">
-            <div class="text-lg font-bold text-slate-900">${t.orders.length}</div>
-            <div class="text-[11px] text-slate-500">Orders Booked</div>
-          </div>
-          <div class="rounded-2xl bg-calm-bg p-3 border border-slate-200/60">
-            <div class="text-lg font-bold text-slate-900">${t.newQuestionsQueue.length}</div>
-            <div class="text-[11px] text-slate-500">New Questions</div>
-          </div>
-        </div>
-        ${isLocked ? `<p class="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-2xl p-3 leading-relaxed">
-          Your trial/subscription limit is reached. To continue serving customers with full 1-month coverage ($30–$40), submit payment proof and wait for Tool Admin approval. Changing email or link will not grant a duplicate free trial.
-        </p>` : `<p class="text-xs text-slate-500">Tracks customer conversations, booked orders, and unanswered questions queued for the business owner.</p>`}
-      `;
-    }
-
-    function renderFeatureChecklist() {
-      const t = getCurrentTenant();
-      const container = document.getElementById('featureChecklistContainer');
-      container.innerHTML = '';
-
-      FEATURE_DEFINITIONS.forEach((feat, idx) => {
-        const allowed = !!t.allowedFeatures[feat.id];
-        const row = document.createElement('div');
-        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-        row.innerHTML = `
-          <div class="pr-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-slate-400">0${idx + 1}.</span>
-              <span class="text-sm font-semibold text-slate-900">${feat.title}</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5 pl-5">${feat.desc}</p>
-          </div>
-          <button type="button" onclick="toggleFeatureAllow('${feat.id}')" class="px-4 py-2 rounded-xl text-xs font-bold border transition shrink-0 self-start sm:self-center ${
-            allowed
-              ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-              : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:text-blue-700'
-          }">
-            ${allowed ? '✓ Allowed' : 'Allow'}
-          </button>
-        `;
-        container.appendChild(row);
-      });
+      tbody.innerHTML = STATE.products.map(p => `
+        <tr>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(p.name)}</td>
+          <td class="py-2.5 px-3 text-blue-700 font-semibold">${escapeHtml(p.price)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(p.stock)}</td>
+          <td class="py-2.5 px-3 text-slate-500">${escapeHtml(p.description || '—')}</td>
+          <td class="py-2.5 px-3 text-right text-slate-400">Synced</td>
+        </tr>
+      `).join('');
     }
 
     function renderStorefront() {
-      const t = getCurrentTenant();
-      syncSubscriptionLifecycle(t);
-      const operational = isToolOperationalForCustomers(t);
+      const biz = STATE.activeBusiness;
+      if (!biz) {
+        document.getElementById('storeLockNotice').classList.remove('hidden');
+        document.getElementById('storeLockReason').textContent = 'Please go to Tab 1 and link your business website first.';
+        return;
+      }
+      document.getElementById('storeLockNotice').classList.add('hidden');
+      document.getElementById('storeTitle').textContent = biz.businessName;
+      document.getElementById('storeDomainText').textContent = biz.normalizedUrl;
+      document.getElementById('storeCategoryText').textContent = 'Category: ' + (biz.category || 'General');
+      document.getElementById('storeOwnerPhoneText').textContent = biz.phone ? 'Contact: ' + biz.phone : '';
+      document.getElementById('storePolicyText').textContent = biz.policy || 'Standard store policies apply.';
+      document.getElementById('storeProdCount').textContent = STATE.products.length;
 
-      document.getElementById('storefrontBizName').textContent = t.ownerName + "'s Storefront";
-      document.getElementById('storefrontCategoryBadge').textContent = t.category;
-      document.getElementById('storefrontLinkBadge').textContent = t.link;
-      document.getElementById('viewedCountLabel').textContent = t.viewedSerials.length;
-
-      document.getElementById('storefrontGateSummary').textContent = operational
-        ? 'Live AI & Auto Product Chat Buttons are active for this business link.'
-        : 'Live AI & Auto Product Chat Buttons are currently locked/unlinked (pending approval, trial cap reached, or 1-month expired).';
-
-      // Products Grid with Auto-Injected Chat Buttons
-      const grid = document.getElementById('storefrontProductsGrid');
-      const matchSelect = document.getElementById('screenshotMatchSelect');
-      grid.innerHTML = '';
-      matchSelect.innerHTML = '<option value="">Match screenshot to product...</option>';
-
-      t.products.forEach((prod) => {
-        const opt = document.createElement('option');
-        opt.value = prod.serial;
-        opt.textContent = `${prod.serial} — ${prod.title}`;
-        matchSelect.appendChild(opt);
-
-        const card = document.createElement('div');
-        card.className = 'rounded-2xl border border-slate-200/90 bg-calm-bg/60 p-4 flex flex-col justify-between gap-3';
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">${prod.serial}</span>
-              <span class="text-sm font-bold text-blue-700">${prod.price}</span>
-            </div>
-            <h4 class="text-sm font-bold text-slate-900 mt-2">${prod.title}</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${prod.spec}</p>
-          </div>
-          ${operational && t.allowedFeatures.auto_chat_buttons ? `
-            <button onclick="routeToProductChatLine('${prod.serial}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs transition flex items-center justify-center gap-1.5">
-              <span>💬</span> Chat / Ask AI (${prod.serial})
-            </button>
-          ` : `
-            <div class="w-full py-2 px-3 rounded-xl text-[11px] font-medium bg-slate-200/80 text-slate-600 text-center">
-              Chat Button Hidden (Locked / Unapproved)
-            </div>
-          `}
-        `;
-        grid.appendChild(card);
-      });
-
-      // Chat Context Strip
-      const ctxStrip = document.getElementById('chatContextStrip');
-      const activeProd = t.products.find((p) => p.serial === t.activeProductSerial);
-      if (activeProd) {
-        document.getElementById('chatLineTitle').textContent = `Product Line: ${activeProd.title}`;
-        document.getElementById('chatLineSubtitle').textContent = `Serial ${activeProd.serial} • ${activeProd.price}`;
-        ctxStrip.innerHTML = `
-          <span class="font-medium text-slate-700 truncate">Active Item: <strong>${activeProd.title}</strong> (${activeProd.serial})</span>
-          ${t.awaitingConfirmationForSerial ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold shrink-0">Awaiting "Yes"</span>' : '<span class="text-emerald-700 font-semibold shrink-0">Confirmed</span>'}
-        `;
+      // Toggle Order Collection Form based on $40 Pro Plan
+      const orderAllowed = canCollectOrders(biz);
+      const orderForm = document.getElementById('customerOrderForm');
+      const orderLockBox = document.getElementById('orderPlanLockedNotice');
+      if (orderAllowed) {
+        orderForm.classList.remove('hidden');
+        orderLockBox.classList.add('hidden');
       } else {
-        document.getElementById('chatLineTitle').textContent = 'General AI Support Line';
-        document.getElementById('chatLineSubtitle').textContent = `Isolated Link: ${t.normalizedLink}`;
-        ctxStrip.innerHTML = `
-          <span class="text-slate-600">General store line • Policy: ${t.policyText.slice(0, 68)}...</span>
-        `;
+        orderForm.classList.add('hidden');
+        orderLockBox.classList.remove('hidden');
       }
 
-      // Chat Messages
-      const msgBox = document.getElementById('chatMessagesBox');
-      msgBox.innerHTML = '';
-      t.messages.forEach((m) => {
-        const bubbleWrap = document.createElement('div');
-        bubbleWrap.className = `flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`;
-        bubbleWrap.innerHTML = `
-          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
-            m.sender === 'user'
-              ? 'bg-blue-600 text-white rounded-br-sm'
-              : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-2xs'
-          }">
-            <div>${m.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
-            <div class="text-[10px] mt-1 opacity-65 ${m.sender === 'user' ? 'text-right' : ''}">${m.time}</div>
-          </div>
-        `;
-        msgBox.appendChild(bubbleWrap);
-      });
-      msgBox.scrollTop = msgBox.scrollHeight;
-
-      // Orders & Making Tracker
-      const ordersList = document.getElementById('ordersTrackerList');
-      ordersList.innerHTML = '';
-      if (!t.orders.length) {
-        ordersList.innerHTML = '<p class="text-xs text-slate-400">No orders booked yet for this business link. Use "+ Order" in chat to test.</p>';
+      const campBox = document.getElementById('campaignBannerBox');
+      if (biz.campaignName || biz.campaignOffer) {
+        campBox.classList.remove('hidden');
+        document.getElementById('bannerCampaignName').textContent = biz.campaignName || 'Active Promotion';
+        document.getElementById('bannerCampaignOffer').textContent = biz.campaignOffer ? '— ' + biz.campaignOffer : '';
       } else {
-        t.orders.forEach((ord) => {
-          const remDays = Math.max(0, ord.totalMakingDays - ord.daysElapsed);
-          const pct = Math.min(100, Math.round((ord.daysElapsed / ord.totalMakingDays) * 100));
-          const el = document.createElement('div');
-          el.className = 'rounded-2xl border border-slate-200/80 bg-calm-bg/50 p-3.5 space-y-2 text-xs';
-          el.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-bold text-slate-900">${ord.id}</span> • <span class="font-semibold text-slate-800">${ord.productTitle}</span> (${ord.serial})
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full font-semibold ${remDays <= 1 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
-                ${remDays === 0 ? 'Ready to Deliver' : `${remDays} day(s) left`}
-              </span>
+        campBox.classList.add('hidden');
+      }
+
+      const catList = document.getElementById('storeCatalogList');
+      if (STATE.products.length === 0) {
+        catList.innerHTML = '<p class="text-slate-400">No products listed yet.</p>';
+      } else {
+        catList.innerHTML = STATE.products.map(p => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between font-bold text-slate-800">
+              <span>${escapeHtml(p.name)}</span>
+              <span class="text-blue-700">${escapeHtml(p.price)}</span>
             </div>
-            <div class="text-slate-600">Customer: <strong>${ord.customerName}</strong> (${ord.mobile}) • ${ord.address}</div>
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex-1">
-                <div class="flex justify-between text-[11px] text-slate-500 mb-1">
-                  <span>${ord.makingStage}</span>
-                  <span>${pct}%</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                  <div class="h-full bg-blue-600 rounded-full" style="width:${pct}%"></div>
-                </div>
-              </div>
-              <button onclick="advanceOrderMakingDay('${ord.id}')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 shrink-0">
-                +1 Making Day
-              </button>
-            </div>
-          `;
-          ordersList.appendChild(el);
-        });
+            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.stock)} ${p.description ? '• ' + escapeHtml(p.description) : ''}</div>
+          </div>
+        `).join('');
       }
     }
 
-    function renderAdminPanel() {
-      const pendingQueue = document.getElementById('adminPendingQueue');
-      pendingQueue.innerHTML = '';
-
-      const pendingItems = state.paymentSubmissions.filter((s) => s.status === 'pending');
-      if (!pendingItems.length) {
-        pendingQueue.innerHTML = '<p class="text-xs text-slate-400">No pending payment proofs right now. You can still inspect &amp; approve/extend any business below.</p>';
-      } else {
-        pendingItems.forEach((sub) => {
-          const card = document.createElement('div');
-          card.className = 'rounded-2xl border border-amber-200 bg-amber-50/40 p-3.5 space-y-2 text-xs';
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">${sub.businessName}</span>
-              <span class="font-semibold text-blue-700">${sub.planName}</span>
-            </div>
-            <div class="text-slate-600">Owner: ${sub.ownerName} (${sub.email}) • Ref: <span class="font-mono">${sub.referenceId}</span></div>
-            <div class="text-[11px] text-slate-500">Proof: ${sub.fileName} — <strong>${sub.fileSizeLabel}</strong></div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button onclick="selectProofForZoom('${sub.tenantId}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-800">
-                Inspect &amp; Zoom
-              </button>
-              <button onclick="adminApproveTenant('${sub.tenantId}', '${sub.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
-                Approve (Start 1-Mo Timer)
-              </button>
-              <button onclick="adminRejectTenant('${sub.tenantId}', '${sub.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-semibold">
-                Reject
-              </button>
-            </div>
-          `;
-          pendingQueue.appendChild(card);
-        });
+    window.handleSendCustomerChat = async function(e) {
+      e.preventDefault();
+      const biz = STATE.activeBusiness;
+      if (!biz) {
+        showToast('Please link a business first.');
+        return;
       }
 
-      // All Tenants Subscription Table/Cards
-      const allList = document.getElementById('adminAllTenantsList');
-      allList.innerHTML = '';
-      Object.values(state.tenants).forEach((t) => {
-        syncSubscriptionLifecycle(t);
-        const row = document.createElement('div');
-        row.className = 'rounded-2xl border border-slate-200/80 bg-calm-bg/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
-        row.innerHTML = `
-          <div>
-            <div class="font-bold text-slate-900">${t.link} <span class="font-normal text-slate-500">(${t.subscriptionStatus})</span></div>
-            <div class="text-slate-500 mt-0.5">Owner: ${t.ownerName} • Expires: ${t.expiresAt ? new Date(t.expiresAt).toLocaleString() : 'N/A'}</div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="selectProofForZoom('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 font-medium">View Proof</button>
-            <button onclick="adminExtendOneMonth('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">+1 Month</button>
-          </div>
-        `;
-        allList.appendChild(row);
+      if (biz.features && biz.features.ai_support === false) {
+        showToast('AI Customer Support is currently disabled by Admin for this account.');
+        return;
+      }
+
+      const activeSub = isSubscriptionActive(biz);
+      const usedList = biz.trialCustomersUsed || [];
+      const limit = biz.trialLimit ?? 5;
+
+      if (!activeSub) {
+        if (!usedList.includes(STATE.deviceId) && usedList.length >= limit) {
+          document.getElementById('storeLockNotice').classList.remove('hidden');
+          document.getElementById('storeLockReason').textContent =
+            'Free trial limit (5 customers) reached for this business link. Please submit payment proof in Tab 4 to activate your $30 or $40 monthly plan.';
+          showToast('Trial limit reached. Upgrade required.');
+          return;
+        }
+        if (!usedList.includes(STATE.deviceId)) {
+          usedList.push(STATE.deviceId);
+          biz.trialCustomersUsed = usedList;
+          await updateDoc(doc(db, 'businesses', biz.workspaceId), {
+            trialCustomersUsed: usedList
+          });
+          updateTopStatusBadge();
+        }
+      }
+
+      const input = document.getElementById('customerChatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+
+      appendChatBubble('customer', msg);
+      STATE.chatHistory.push({ sender: 'customer', text: msg });
+
+      await addDoc(collection(db, 'chats'), {
+        workspaceId: biz.workspaceId,
+        domain: biz.domain,
+        campaignName: biz.campaignName || null,
+        deviceId: STATE.deviceId,
+        sender: 'customer',
+        text: msg,
+        createdAt: new Date().toISOString()
       });
 
-      // Zoomable Proof Image
-      const targetTenantId = state.selectedAdminProofTenantId;
-      const latestSub = state.paymentSubmissions.find((s) => s.tenantId === targetTenantId);
-      const tObj = state.tenants[targetTenantId] || getCurrentTenant();
-      const zoomImg = document.getElementById('zoomProofImage');
+      const sendBtn = document.getElementById('sendChatBtn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
 
-      if (latestSub) {
-        zoomImg.src = latestSub.imageUrl;
-        document.getElementById('zoomProofMeta').textContent = `${latestSub.businessName} • ${latestSub.fileSizeLabel} • Ref: ${latestSub.referenceId}`;
-      } else {
-        zoomImg.src = createSampleSvgDataUrl(
-          `Proof Archive — ${tObj.normalizedLink}`,
-          `Owner: ${tObj.ownerName} • Status: ${tObj.subscriptionStatus}`,
-          '#4f46e5'
-        );
-        document.getElementById('zoomProofMeta').textContent = `${tObj.normalizedLink} • Ready for approval or +1 month extension`;
+      try {
+        const res = await fetch('/api/salespulse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'customer_ai_reply',
+            payload: {
+              businessName: biz.businessName,
+              businessLink: biz.domain,
+              businessCategory: biz.category,
+              businessPolicy: biz.policy,
+              businessPhone: biz.phone,
+              campaignName: biz.campaignName,
+              campaignOffer: biz.campaignOffer,
+              planTier: biz.planTier || '30',
+              orderBookingEnabled: canCollectOrders(biz),
+              products: STATE.products,
+              customerMessage: msg,
+              conversationHistory: STATE.chatHistory
+            }
+          })
+        });
+        const data = await res.json();
+        const reply = data.reply || 'Thank you for contacting us.';
+        appendChatBubble('ai', reply);
+        STATE.chatHistory.push({ sender: 'ai', text: reply });
+
+        await addDoc(collection(db, 'chats'), {
+          workspaceId: biz.workspaceId,
+          domain: biz.domain,
+          deviceId: STATE.deviceId,
+          sender: 'ai',
+          text: reply,
+          createdAt: new Date().toISOString()
+        });
+      } catch (err) {
+        appendChatBubble('ai', 'Unable to reach AI desk right now. Please try again.');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
       }
+    };
 
-      document.getElementById('adminProofActions').innerHTML = `
-        <span class="text-xs text-slate-500">Tip: Zoom in (&gt;100%) and drag image to pan.</span>
-        <div class="flex items-center gap-2">
-          <button onclick="adminApproveTenant('${tObj.id}', '${latestSub ? latestSub.id : ''}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
-            Approve &amp; Start 1-Month Timer
-          </button>
-          <button onclick="adminExtendOneMonth('${tObj.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">
-            Extend +1 Month
-          </button>
+    function appendChatBubble(sender, text) {
+      const box = document.getElementById('chatMessagesBox');
+      if (STATE.chatHistory.length === 0) box.innerHTML = '';
+      const isCust = sender === 'customer';
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex ${isCust ? 'justify-end' : 'justify-start'}`;
+      wrapper.innerHTML = `
+        <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line ${
+          isCust ? 'bg-blue-700 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'
+        }">
+          ${escapeHtml(text)}
         </div>
       `;
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function renderFeaturesMatrix() {
-      const grid = document.getElementById('featuresMatrixGrid');
-      grid.innerHTML = '';
-      ALL_17_MATRIX.forEach(([num, title, logic]) => {
-        const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card space-y-1.5';
-        card.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700">${num}</span>
-            <h3 class="text-sm font-bold text-slate-900">${title}</h3>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">${logic}</p>
-        `;
-        grid.appendChild(card);
+    window.handleCustomerOrder = async function(e) {
+      e.preventDefault();
+      const biz = STATE.activeBusiness;
+      if (!biz) {
+        showToast('Please link a business first.');
+        return;
+      }
+      if (!canCollectOrders(biz)) {
+        showToast('Order Collection requires the $40/Month Pro Plan.');
+        return;
+      }
+
+      const custCode = document.getElementById('ordCountryCode').value;
+      const custRawPhone = document.getElementById('ordCustomerPhone').value.trim().replace(/^0+/, '');
+      const fullCustomerPhone = `${custCode} ${custRawPhone}`;
+
+      const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      const orderObj = {
+        orderCode,
+        workspaceId: biz.workspaceId,
+        domain: biz.domain,
+        campaignName: biz.campaignName || null,
+        customerName: document.getElementById('ordCustomerName').value.trim(),
+        customerCountryCode: custCode,
+        customerPhone: fullCustomerPhone,
+        itemDetails: document.getElementById('ordProductItem').value.trim(),
+        address: document.getElementById('ordAddress').value.trim(),
+        stage: 'New Order — Call to Confirm',
+        createdAt: new Date().toISOString()
+      };
+
+      await addDoc(collection(db, 'orders'), orderObj);
+      e.target.reset();
+      showToast(`Order ${orderCode} collected! Business owner can now call ${fullCustomerPhone} to confirm.`);
+      window.switchTab('orders');
+    };
+
+    window.refreshOrdersList = async function() {
+      const tbody = document.getElementById('ordersTableBody');
+      if (!STATE.activeWorkspaceId) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Link a business to view orders.</td></tr>';
+        return;
+      }
+      const q = query(collection(db, 'orders'), where('workspaceId', '==', STATE.activeWorkspaceId));
+      const snap = await getDocs(q);
+      const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No orders recorded yet.</td></tr>';
+        return;
+      }
+
+      const stages = [
+        'New Order — Call to Confirm',
+        'Confirmed via Call',
+        'In Production / Packing',
+        'Dispatched for Delivery',
+        'Delivered'
+      ];
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td class="py-3 px-3 font-bold text-blue-700">${escapeHtml(o.orderCode)}</td>
+          <td class="py-3 px-3">
+            <div class="font-semibold text-slate-800">${escapeHtml(o.customerName)}</div>
+            <a href="tel:${escapeHtml(o.customerPhone)}" class="inline-block mt-0.5 text-[11px] font-bold text-emerald-700 hover:underline">
+              📞 ${escapeHtml(o.customerPhone)}
+            </a>
+          </td>
+          <td class="py-3 px-3 font-medium">${escapeHtml(o.itemDetails)}</td>
+          <td class="py-3 px-3 text-slate-500 max-w-xs">${escapeHtml(o.address)}</td>
+          <td class="py-3 px-3">
+            <select onchange="updateOrderStage('${o.id}', this.value)" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
+              ${stages.map(st => `<option value="${st}" ${o.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    };
+
+    window.updateOrderStage = async function(orderDocId, newStage) {
+      await updateDoc(doc(db, 'orders', orderDocId), { stage: newStage });
+      showToast('Order status updated to: ' + newStage);
+    };
+
+    function renderBillingView() {
+      const biz = STATE.activeBusiness;
+      if (!biz) return;
+      document.getElementById('billDomain').textContent = biz.domain;
+      document.getElementById('billPlanTier').textContent = biz.planTier === '40'
+        ? '$40 / Month (Pro AI + Order Collection)'
+        : '$30 / Month (Standard AI Support)';
+      document.getElementById('payPlanAmount').value = biz.planTier || '30';
+      const used = (biz.trialCustomersUsed || []).length;
+      const limit = biz.trialLimit ?? 5;
+      document.getElementById('billTrialCount').textContent = `${used} / ${limit} Customers`;
+      document.getElementById('billStatus').textContent = isSubscriptionActive(biz) ? 'Active (Approved)' : biz.status.toUpperCase();
+      document.getElementById('billExpiry').textContent = biz.subscriptionExpiry
+        ? new Date(biz.subscriptionExpiry).toLocaleDateString()
+        : 'Not Activated';
+    }
+
+    function compressLargeScreenshot(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_DIM = 1400;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+              else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
-    // Initialize prototype on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-    });
+    window.handlePaymentSubmit = async function(e) {
+      e.preventDefault();
+      const biz = STATE.activeBusiness;
+      if (!biz) {
+        showToast('Please submit your business link in Tab 1 first.');
+        return;
+      }
+
+      const fileInput = document.getElementById('payScreenshotFile');
+      const file = fileInput.files[0];
+      if (!file) {
+        showToast('Please select a payment screenshot.');
+        return;
+      }
+
+      const selectedPaidPlan = document.getElementById('payPlanAmount').value;
+      const btn = document.getElementById('submitPaymentBtn');
+      btn.disabled = true;
+      btn.textContent = 'Processing & Uploading Proof...';
+
+      try {
+        const compressedBase64 = await compressLargeScreenshot(file);
+        const paymentDoc = {
+          workspaceId: biz.workspaceId,
+          domain: biz.domain,
+          ownerEmail: biz.ownerEmail,
+          ownerPhone: biz.phone || '',
+          planTier: selectedPaidPlan,
+          senderName: document.getElementById('paySenderName').value.trim(),
+          transactionId: document.getElementById('payTrxId').value.trim(),
+          originalFileSizeMB: (file.size / (1024 * 1024)).toFixed(2),
+          screenshotDataUrl: compressedBase64,
+          status: 'pending_review',
+          submittedAt: new Date().toISOString()
+        };
+
+        await addDoc(collection(db, 'payments'), paymentDoc);
+        e.target.reset();
+        showToast(`$${selectedPaidPlan} payment proof saved to Firebase! Awaiting verification.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to upload screenshot. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Payment Proof to Database';
+      }
+    };
+
+    window.loadAdminDashboard = async function() {
+      const container = document.getElementById('adminBusinessList');
+      container.innerHTML = '<p class="text-xs text-slate-500">Syncing businesses and payment proofs from Firebase...</p>';
+
+      try {
+        const [bizSnap, paySnap] = await Promise.all([
+          getDocs(collection(db, 'businesses')),
+          getDocs(collection(db, 'payments'))
+        ]);
+
+        const businesses = bizSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const payments = paySnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        if (businesses.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-400">No businesses submitted yet.</p>';
+          return;
+        }
+
+        container.innerHTML = businesses.map(biz => {
+          const bizPayments = payments.filter(p => p.workspaceId === biz.workspaceId);
+          const features = biz.features || {};
+          const active = isSubscriptionActive(biz);
+
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-4 shadow-sm">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-extrabold text-slate-900">${escapeHtml(biz.businessName)}</span>
+                    <span class="text-xs font-semibold text-blue-700">(${escapeHtml(biz.domain)})</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      Requested: $${escapeHtml(biz.planTier || '30')}/mo
+                    </span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                      active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    }">
+                      ${active ? 'ACTIVE $' + (biz.planTier || '30') + ' (Exp: ' + new Date(biz.subscriptionExpiry).toLocaleDateString() + ')' : 'PENDING APPROVAL'}
+                    </span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-1">
+                    Owner: <strong>${escapeHtml(biz.ownerEmail)}</strong> • Phone: <strong>${escapeHtml(biz.phone || 'N/A')}</strong> • Trial: ${(biz.trialCustomersUsed || []).length}/${biz.trialLimit ?? 5}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="approvePlanTier('${biz.workspaceId}', '30')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                    Approve $30 Plan (1 Mo)
+                  </button>
+                  <button onclick="approvePlanTier('${biz.workspaceId}', '40')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                    Approve $40 Pro Plan (1 Mo + Orders)
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Feature Access Checklist (Per-Row Allow Control)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  ${FEATURE_KEYS.map(f => {
+                    const allowed = features[f.key] !== false;
+                    return `
+                      <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${allowed ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'}">
+                        <span class="text-xs font-semibold text-slate-800">${f.label}</span>
+                        <button
+                          onclick="toggleFeatureAllow('${biz.workspaceId}', '${f.key}', ${!allowed})"
+                          class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${
+                            allowed ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-800 hover:bg-blue-600 hover:text-white'
+                          }"
+                        >
+                          ${allowed ? 'Allowed ✓' : 'Allow'}
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Submitted Payment Screenshots (${bizPayments.length})</div>
+                ${bizPayments.length === 0
+                  ? '<p class="text-xs text-slate-400">No payment screenshots uploaded yet.</p>'
+                  : `<div class="space-y-2">
+                      ${bizPayments.map(p => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                          <div>
+                            <span class="font-bold text-emerald-700">[$${escapeHtml(p.planTier || '30')}]</span>
+                            <strong>${escapeHtml(p.senderName)}</strong> • TRX: <span class="font-mono text-blue-700">${escapeHtml(p.transactionId)}</span>
+                            <span class="text-slate-400 ml-1">(${p.originalFileSizeMB || '?'} MB)</span>
+                          </div>
+                          <button
+                            onclick="openScreenshotModal('${escapeHtml(p.domain)} ($${escapeHtml(p.planTier || '30')}) — TRX: ${escapeHtml(p.transactionId)}', '${p.screenshotDataUrl}')"
+                            class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-3 py-1 rounded-lg"
+                          >
+                            View Screenshot
+                          </button>
+                        </div>
+                      `).join('')}
+                    </div>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<p class="text-xs text-rose-600">Error loading Firebase records.</p>';
+      }
+    };
+
+    window.toggleFeatureAllow = async function(workspaceId, featureKey, newValue) {
+      await updateDoc(doc(db, 'businesses', workspaceId), {
+        [`features.${featureKey}`]: newValue
+      });
+      showToast(`Feature "${featureKey}" updated to ${newValue ? 'Allowed' : 'Disabled'}.`);
+      await window.loadAdminDashboard();
+    };
+
+    window.approvePlanTier = async function(workspaceId, planTier) {
+      const expiryDate = new Date();
+      expiryDate.setDate(expiryDate.getDate() + 30);
+      const isPro = planTier === '40';
+
+      await updateDoc(doc(db, 'businesses', workspaceId), {
+        status: 'active',
+        planTier,
+        subscriptionExpiry: expiryDate.toISOString(),
+        'features.order_booking': isPro,
+        'features.production_tracker': isPro
+      });
+      showToast(`$${planTier}/Month Plan activated for 30 days!`);
+      await window.loadAdminDashboard();
+    };
+
+    window.saveAdminPaymentConfig = async function() {
+      const details = document.getElementById('adminPaymentConfigInput').value.trim();
+      await setDoc(doc(db, 'system_settings', 'payment_info'), {
+        details,
+        updatedAt: new Date().toISOString()
+      });
+      document.getElementById('publicPaymentDetails').textContent = details;
+      showToast('Payment receiving details updated in Firebase.');
+    };
+
+    window.openScreenshotModal = function(title, dataUrl) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalImage').src = dataUrl;
+      const modal = document.getElementById('screenshotModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeScreenshotModal = function() {
+      const modal = document.getElementById('screenshotModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    initApp();
   </script>
 </body>
 </html>
