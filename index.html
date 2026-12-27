@@ -1,1555 +1,578 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BrandUp SalesPulse — Powered by Brand Up Digital</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f4f7fb; color: #0f172a; }
-    .tab-active { background-color: #1d4ed8; color: #ffffff; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
-    .tab-inactive { background-color: #ffffff; color: #334155; border: 1px solid #e2e8f0; }
-    .card-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); }
-    .loader-spin { border: 3px solid #e2e8f0; border-top: 3px solid #1d4ed8; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; display: inline-block; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    :root {
+      --bg: #0a1020;
+      --surface: #121b33;
+      --surface-2: #182444;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #eef3ff;
+      --muted: #9eb0d8;
+      --primary: #4c8dff;
+      --ok: #1ec682;
+      --warn: #f5b841;
+      --err: #ef6464;
+      --r: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 85% 0%, #1c3063 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 16px 72px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 18px 22px; border-radius: var(--r);
+      background: rgba(18, 27, 51, 0.9); border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .brand-title { margin: 0; font-size: 1.3rem; font-weight: 700; }
+    .brand-sub { color: var(--muted); font-size: 0.86rem; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Badges */
+    .badge {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    }
+    .badge--live { color: #84f5c7; border-color: rgba(30, 198, 130, 0.45); }
+    .badge--warn { color: #ffd986; border-color: rgba(245, 184, 65, 0.45); }
+    .badge--err  { color: #ffa3a3; border-color: rgba(239, 100, 100, 0.45); }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+      padding: 22px; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+    }
+    .card + .card { margin-top: 20px; }
+    .card-title { margin: 0 0 6px; font-size: 1.12rem; }
+    .card-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .step-title { margin: 18px 0 10px; font-size: 0.98rem; color: #c7d9ff; }
+
+    /* Controls */
+    .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 12px; }
+    .label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: #0b1224; color: var(--text); font-size: 0.94rem;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+
+    /* Plan Cards */
+    .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) { .plans { grid-template-columns: 1fr; } }
+    .plan-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 12px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--line); transition: 0.16s ease;
+    }
+    .plan-card input { width: auto; margin-right: 8px; accent-color: var(--primary); }
+    .plan-card:has(input:checked) {
+      border-color: var(--primary); background: rgba(76, 141, 255, 0.15);
+    }
+
+    /* Payment Channels */
+    .channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .channels { grid-template-columns: 1fr; } }
+    .channel-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; background: #0b1224; border: 1px solid var(--line);
+      font-size: 0.86rem;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease; font-size: 0.9rem;
+    }
+    .btn--primary { background: var(--primary); color: #fff; width: 100%; padding: 12px 16px; }
+    .btn--ok { background: var(--ok); color: #052216; }
+    .btn--ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+    .btn--danger { background: rgba(239, 100, 100, 0.18); color: #ffb0b0; border: 1px solid rgba(239, 100, 100, 0.4); }
+    .btn--sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
+
+    /* Summary */
+    .sum-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px dashed var(--line); font-size: 0.93rem;
+    }
+    .sum-total {
+      display: flex; justify-content: space-between; padding-top: 12px;
+      font-size: 1.15rem; font-weight: 700; color: #9ec0ff;
+    }
+
+    /* Alerts */
+    .alert {
+      margin-top: 12px; padding: 11px 13px; border-radius: 11px; font-size: 0.86rem;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+    }
+    .alert--warn { border-color: rgba(245, 184, 65, 0.45); background: rgba(245, 184, 65, 0.11); color: #ffe19e; }
+    .alert--ok   { border-color: rgba(30, 198, 130, 0.45); background: rgba(30, 198, 130, 0.11); color: #9ef6d0; }
+
+    /* FAQ List */
+    .faq-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .faq-editor {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+    }
+    .faq-card {
+      margin-top: 10px; padding: 14px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .faq-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(4, 8, 18, 0.78); z-index: 1000;
+    }
+    .modal-bg.is-open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 520px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: var(--r); padding: 22px;
+    }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Top Header -->
-  <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-700 text-white font-extrabold text-lg flex items-center justify-center shadow-sm">
-          B
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg font-extrabold text-slate-900 tracking-tight">BrandUp SalesPulse</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-              Powered by Brand Up Digital
-            </span>
-          </div>
-          <p class="text-xs text-slate-500">AI Customer Support, Sales, Order Booking &amp; Production Tracker</p>
-        </div>
+<body>
+  <div class="wrap">
+    <!-- Zero-Exposure Top Bar -->
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">BrandUp SalesPulse</h1>
+        <div class="brand-sub">Powered by Brand Up Digital — AI Sales &amp; Support OS</div>
       </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <span id="deviceBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-          Device: Initializing...
-        </span>
-        <span id="statusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-          Ready to Link
-        </span>
-        <button id="exitAdminBtn" onclick="exitAdminMode()" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-rose-600 text-white hover:bg-rose-700">
-          Exit Admin View
-        </button>
+      <div class="top-actions">
+        <span id="statusBadge" class="badge badge--warn">Staging</span>
+        <span id="authBadge" class="badge">Guest</span>
+        <button id="authBtn" class="btn btn--ghost btn--sm" type="button">Sign In / Hub</button>
       </div>
-    </div>
+    </header>
 
-    <!-- Navigation Tabs -->
-    <div id="mainNavTabs" class="max-w-5xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto">
-      <button id="tabBtnSetup" onclick="switchTab('setup')" class="tab-active text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
-        1. Business Link &amp; Setup
-      </button>
-      <button id="tabBtnStore" onclick="switchTab('store')" class="tab-inactive text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
-        2. Live Storefront &amp; AI Chat
-      </button>
-      <button id="tabBtnOrders" onclick="switchTab('orders')" class="tab-inactive text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
-        3. Orders &amp; Production Tracker
-      </button>
-      <button id="tabBtnBilling" onclick="switchTab('billing')" class="tab-inactive text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition">
-        4. Plans ($30 / $40) &amp; Payment
-      </button>
-    </div>
-  </header>
+    <div class="layout">
+      <!-- Left Column: Form + Post-Submit FAQs -->
+      <div>
+        <section class="card" aria-labelledby="onboardingHeading">
+          <h2 id="onboardingHeading" class="card-title">Workspace Onboarding &amp; Package Selection</h2>
+          <p class="card-desc">Triple Lock isolated (Platform + Exact Path + Brand Name). Day-1 Go-Live billing; no free trial.</p>
 
-  <!-- Global Notification Toast -->
-  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg"></div>
-
-  <!-- MAIN CONTAINER -->
-  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-
-    <!-- ========================================================= -->
-    <!-- VIEW 1: BUSINESS LINK & SETUP (Clean, Zero Admin Hints)   -->
-    <!-- ========================================================= -->
-    <section id="viewSetup" class="space-y-5">
-      <div class="card-box p-5 sm:p-6">
-        <div class="border-b border-slate-100 pb-4 mb-5">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Link Your Business Platform</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            Connect your single business website, store, or platform link. One subscription covers one dedicated business link and handles customer replies across campaigns, catalog items, and policies.
-          </p>
-        </div>
-
-        <form id="businessSetupForm" onsubmit="handleBusinessSubmit(event)" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Business Website / Store / Platform Link <span class="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="inputBusinessUrl"
-                placeholder="https://yourbusiness.com"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-              <p class="text-[11px] text-slate-400 mt-1">Each plan manages one active business link. Additional businesses require separate plans.</p>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Email Address <span class="text-rose-500">*</span>
-              </label>
-              <input
-                type="email"
-                id="inputEmail"
-                required
-                placeholder="owner@yourbusiness.com"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business / Brand Name</label>
-              <input
-                type="text"
-                id="inputBusinessName"
-                placeholder="Enter business name"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Business Category</label>
-              <input
-                type="text"
-                id="inputCategory"
-                placeholder="e.g. Apparels, Electronics, Herbal, Services"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <!-- International Country Code + Mobile Number -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Owner WhatsApp / Mobile Number (with Country Code) <span class="text-rose-500">*</span>
-              </label>
-              <div class="flex gap-2">
-                <select
-                  id="inputCountryCode"
-                  aria-label="Country Code"
-                  class="w-32 px-2.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                >
-                  <option value="+1">🇺🇸 +1 (US/CA)</option>
-                  <option value="+44">🇬🇧 +44 (UK)</option>
-                  <option value="+971">🇦🇪 +971 (UAE)</option>
-                  <option value="+966">🇸🇦 +966 (KSA)</option>
-                  <option value="+92" selected>🇵🇰 +92 (PK)</option>
-                  <option value="+91">🇮🇳 +91 (IN)</option>
-                  <option value="+49">🇩🇪 +49 (DE)</option>
-                  <option value="+33">🇫🇷 +33 (FR)</option>
-                  <option value="+61">🇦🇺 +61 (AU)</option>
-                  <option value="+974">🇶🇦 +974 (QA)</option>
-                  <option value="+965">🇰🇼 +965 (KW)</option>
-                  <option value="+968">🇴🇲 +968 (OM)</option>
-                  <option value="+973">🇧🇭 +973 (BH)</option>
-                  <option value="+90">🇹🇷 +90 (TR)</option>
-                  <option value="+60">🇲🇾 +60 (MY)</option>
-                  <option value="+65">🇸🇬 +65 (SG)</option>
-                  <option value="+27">🇿🇦 +27 (ZA)</option>
-                  <option value="+234">🇳🇬 +234 (NG)</option>
+          <form id="onboardingForm" novalidate>
+            <div class="row-2">
+              <div class="field">
+                <label class="label" for="platformSelect">Platform</label>
+                <select id="platformSelect">
+                  <option value="shopify">Shopify</option>
+                  <option value="woocommerce">WooCommerce</option>
+                  <option value="blogger">Blogger</option>
+                  <option value="custom">Custom Website</option>
                 </select>
-                <input
-                  type="tel"
-                  id="inputPhone"
-                  placeholder="3001234567"
-                  class="flex-1 min-w-0 px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
+              </div>
+              <div class="field">
+                <label class="label" for="brandInput">Brand Name</label>
+                <input id="brandInput" type="text" placeholder="e.g. Brand Up Digital" required />
               </div>
             </div>
-          </div>
 
-          <!-- Plan Tier Selection ($30 vs $40) -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-              Select Monthly Subscription Plan (1 Business Link)
-            </label>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-blue-600">
-                <input type="radio" name="selectedPlanTier" value="30" checked class="mt-1 text-blue-700" />
-                <div class="text-xs">
-                  <div class="font-extrabold text-slate-900 text-sm">$30 / Month — Standard AI Support Plan</div>
-                  <p class="text-slate-500 mt-0.5">AI Customer Q&amp;A, Product Catalog Replies, Policy Support &amp; Campaign Embed Link.</p>
-                </div>
-              </label>
-
-              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-blue-300 bg-blue-50/40 cursor-pointer hover:border-blue-700">
-                <input type="radio" name="selectedPlanTier" value="40" class="mt-1 text-blue-700" />
-                <div class="text-xs">
-                  <div class="font-extrabold text-blue-900 text-sm">$40 / Month — Pro AI + Order Collection Plan</div>
-                  <p class="text-slate-600 mt-0.5">Includes everything in $30 Plan PLUS full Customer Order Collection (Name, Country Code + Phone, Address) &amp; Delivery Tracker so you can call and confirm orders.</p>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Active Campaign Context for Ad Traffic -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-blue-50/50 border border-blue-100">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Active Ad Campaign Name (Optional)</label>
-              <input
-                type="text"
-                id="inputCampaignName"
-                placeholder="e.g. Winter Collection Promo"
-                class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Campaign Offer / Discount / Key Details</label>
-              <input
-                type="text"
-                id="inputCampaignOffer"
-                placeholder="e.g. Free delivery on qualifying orders"
-                class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-              Store Policies, Delivery &amp; FAQ Rules (Used by AI to Answer Customers)
-            </label>
-            <textarea
-              id="inputPolicy"
-              rows="3"
-              placeholder="Enter delivery charges, delivery days, return/exchange policy, payment terms, or key instructions for customer replies..."
-              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-            ></textarea>
-          </div>
-
-          <!-- Clear Prominent Submit Button -->
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-            <span id="setupHelperText" class="text-xs text-slate-500">
-              All records are synced directly to the central cloud database.
-            </span>
-            <button
-              type="submit"
-              id="submitSetupBtn"
-              class="w-full sm:w-auto bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
-            >
-              <span>Submit Business Setup</span>
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Campaign Link & Website Embed Widget Card -->
-      <div id="campaignIntegrationCard" class="card-box p-5 sm:p-6 hidden space-y-4">
-        <div class="border-b border-slate-100 pb-3">
-          <h3 class="text-base font-bold text-slate-900">Campaign Link &amp; Website Chat Embed</h3>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Use the direct campaign URL in ads or paste the snippet inside your website so campaign visitors can chat and place orders directly.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">Direct Campaign / Ad Link</span>
-              <button type="button" onclick="copyTextById('campaignLinkBox')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-700 text-white hover:bg-blue-800">
-                Copy Link
-              </button>
-            </div>
-            <input type="text" id="campaignLinkBox" readonly class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 bg-white text-slate-700" />
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">Website Embed Snippet (Paste in HTML)</span>
-              <button type="button" onclick="copyTextById('embedSnippetBox')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800">
-                Copy Code
-              </button>
-            </div>
-            <textarea id="embedSnippetBox" rows="2" readonly class="w-full px-3 py-2 text-[11px] font-mono rounded-lg border border-slate-300 bg-white text-slate-700"></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- Product Catalog Manager -->
-      <div id="catalogManagerCard" class="card-box p-5 sm:p-6 hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Product Catalog for <span id="activeCatalogDomain" class="text-blue-700"></span></h3>
-            <p class="text-xs text-slate-500">Add your products/services. Customer AI replies will strictly reference items added here.</p>
-          </div>
-          <span id="trialCounterBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-            Free Trial Customers: 0 / 5
-          </span>
-        </div>
-
-        <form onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
-          <input type="text" id="prodName" required placeholder="Product / Service Name *" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
-          <input type="text" id="prodPrice" required placeholder="Price (e.g. $45 / Rs. 2,500) *" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
-          <input type="text" id="prodStock" placeholder="Stock (e.g. In Stock)" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
-          <input type="text" id="prodDesc" placeholder="Short Specs / Details" class="px-3 py-2 text-xs rounded-xl border border-slate-300" />
-          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
-            + Add Product
-          </button>
-        </form>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
-                <th class="py-2 px-3">Product</th>
-                <th class="py-2 px-3">Price</th>
-                <th class="py-2 px-3">Status</th>
-                <th class="py-2 px-3">Details</th>
-                <th class="py-2 px-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="productTableBody" class="text-xs divide-y divide-slate-100">
-              <tr><td colspan="5" class="py-4 text-center text-slate-400">No products added yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- VIEW 2: LIVE STOREFRONT & ISOLATED AI CUSTOMER CHAT       -->
-    <!-- ========================================================= -->
-    <section id="viewStore" class="hidden space-y-5">
-      <div id="storeLockNotice" class="hidden card-box p-5 border-amber-300 bg-amber-50">
-        <h3 class="text-sm font-bold text-amber-900">Action Required: Link Business or Complete Subscription</h3>
-        <p id="storeLockReason" class="text-xs text-amber-800 mt-1">Please submit your business link first.</p>
-      </div>
-
-      <div id="campaignBannerBox" class="hidden p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div>
-          <span class="font-extrabold text-blue-900">Active Campaign:</span>
-          <span id="bannerCampaignName" class="font-semibold text-blue-800 ml-1"></span>
-          <span id="bannerCampaignOffer" class="text-blue-700 ml-2"></span>
-        </div>
-        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-700 text-white">Campaign Live</span>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Left: Business Storefront Info & Catalog -->
-        <div class="lg:col-span-1 space-y-4">
-          <div class="card-box p-5">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
-              Active Business Workspace
-            </span>
-            <h2 id="storeTitle" class="text-lg font-extrabold text-slate-900 mt-2">No Business Linked</h2>
-            <p id="storeDomainText" class="text-xs text-blue-600 font-medium break-all"></p>
-            <p id="storeCategoryText" class="text-xs text-slate-500 mt-1"></p>
-            <p id="storeOwnerPhoneText" class="text-xs text-slate-600 font-medium mt-0.5"></p>
-
-            <div class="mt-4 pt-3 border-t border-slate-100">
-              <div class="text-xs font-semibold text-slate-700 mb-1">Business Policy &amp; Info:</div>
-              <p id="storePolicyText" class="text-xs text-slate-600 whitespace-pre-line">Not configured yet.</p>
+            <div class="field">
+              <label class="label" for="pathInput">Exact Path / Domain</label>
+              <input id="pathInput" type="text" placeholder="https://example.com/store" required />
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100">
-              <div class="text-xs font-semibold text-slate-700 mb-2">Available Catalog (<span id="storeProdCount">0</span>)</div>
-              <div id="storeCatalogList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
-                <p class="text-slate-400">No products available.</p>
+            <div class="row-2">
+              <div class="field">
+                <label class="label" for="termsInput">Terms &amp; Conditions Summary</label>
+                <textarea id="termsInput" placeholder="Refund, shipping, COD rules..."></textarea>
+              </div>
+              <div class="field">
+                <label class="label" for="privacyInput">Privacy Policy Summary</label>
+                <textarea id="privacyInput" placeholder="Data handling & retention notes..."></textarea>
               </div>
             </div>
-          </div>
 
-          <!-- Customer Order Booking Form ($40 Plan Feature) -->
-          <div id="customerOrderCard" class="card-box p-5">
-            <div class="flex items-center justify-between mb-1">
-              <h3 class="text-sm font-bold text-slate-900">Direct Order Collection</h3>
-              <span id="orderPlanBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                $40 Pro Feature
-              </span>
-            </div>
-            <p id="orderFormSubtitle" class="text-[11px] text-slate-500 mb-3">
-              Submit your order details below. The store owner will call your number to confirm and deliver.
-            </p>
-
-            <div id="orderPlanLockedNotice" class="hidden p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700">
-              Order Collection is available on the <strong>$40/Month Pro Plan</strong>. Upgrade in Tab 4 to collect customer orders and delivery numbers automatically.
+            <h3 class="step-title">Base Package (Required)</h3>
+            <div id="basePlansGroup" class="plans">
+              <label class="plan-card"><span><input type="radio" name="basePlan" value="1m" checked />1 Month</span><strong>$55</strong></label>
+              <label class="plan-card"><span><input type="radio" name="basePlan" value="3m" />3 Months</span><strong>$150</strong></label>
+              <label class="plan-card"><span><input type="radio" name="basePlan" value="6m" />6 Months</span><strong>$300</strong></label>
+              <label class="plan-card"><span><input type="radio" name="basePlan" value="12m" />12 Months</span><strong>$600</strong></label>
             </div>
 
-            <form id="customerOrderForm" onsubmit="handleCustomerOrder(event)" class="space-y-2.5">
-              <input type="text" id="ordCustomerName" required placeholder="Customer Full Name *" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-              <div class="flex gap-1.5">
-                <select id="ordCountryCode" class="w-28 px-2 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
-                  <option value="+1">🇺🇸 +1</option>
-                  <option value="+44">🇬🇧 +44</option>
-                  <option value="+971">🇦🇪 +971</option>
-                  <option value="+966">🇸🇦 +966</option>
-                  <option value="+92" selected>🇵🇰 +92</option>
-                  <option value="+91">🇮🇳 +91</option>
-                  <option value="+49">🇩🇪 +49</option>
-                  <option value="+61">🇦🇺 +61</option>
-                  <option value="+974">🇶🇦 +974</option>
-                  <option value="+965">🇰🇼 +965</option>
+            <h3 class="step-title">Separate Campaign Package (Optional — $5 / 24h)</h3>
+            <div class="field">
+              <label class="plan-card">
+                <span><input id="campaignToggle" type="checkbox" />Purchase Separate Campaign Package</span>
+                <strong>$5 / 24h</strong>
+              </label>
+            </div>
+            <div id="campaignDaysWrap" class="field hidden">
+              <label class="label" for="campaignDaysInput">Campaign Days (24h cycles)</label>
+              <input id="campaignDaysInput" type="number" min="1" max="365" value="3" />
+            </div>
+
+            <h3 class="step-title">Payment Channels &amp; Screenshot</h3>
+            <div id="channelsList" class="channels"></div>
+            <div class="row-2">
+              <div class="field">
+                <label class="label" for="channelSelect">Payment Channel</label>
+                <select id="channelSelect">
+                  <option>JazzCash</option>
+                  <option>Easypaisa</option>
+                  <option>Bank Transfer</option>
+                  <option>Meezan Bank</option>
+                  <option>Binance</option>
+                  <option>MEXC</option>
                 </select>
-                <input type="tel" id="ordCustomerPhone" required placeholder="Phone / WhatsApp *" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-300" />
               </div>
-              <input type="text" id="ordProductItem" required placeholder="Product Name & Quantity *" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-              <textarea id="ordAddress" rows="2" required placeholder="Complete Delivery Address *" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea>
-              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl">
-                Confirm &amp; Place Order
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Right: Customer AI Support & Sales Chat -->
-        <div class="lg:col-span-2 card-box flex flex-col h-[580px]">
-          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">AI Customer Support &amp; Sales Desk</h3>
-              <p class="text-[11px] text-slate-500">Answers strictly from this business link's catalog, campaign &amp; policies</p>
+              <div class="field">
+                <label class="label" for="screenshotInput">Screenshot (Auto-Compressed)</label>
+                <input id="screenshotInput" type="file" accept="image/*" />
+              </div>
             </div>
-            <span id="chatUsagePill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-              Trial: 0/5 Customers
-            </span>
-          </div>
+            <div id="uploadInfo" class="brand-sub"></div>
 
-          <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
-            <div class="text-center text-xs text-slate-400 py-8">
-              Link a business first, then ask any product, price, campaign, or policy question here.
+            <div class="field" style="margin-top:14px;">
+              <button class="btn btn--primary" type="submit">Submit to Staging &amp; Open Helpdesk</button>
             </div>
-          </div>
-
-          <form onsubmit="handleSendCustomerChat(event)" class="p-3 border-t border-slate-200 bg-white rounded-b-2xl flex items-center gap-2">
-            <input
-              type="text"
-              id="customerChatInput"
-              placeholder="Ask about products, prices, offers, delivery, or order booking..."
-              class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-            <button type="submit" id="sendChatBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
-              Send
-            </button>
           </form>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- ========================================================= -->
-    <!-- VIEW 3: ORDERS & PRODUCTION TRACKER ($40 PRO PLAN)        -->
-    <!-- ========================================================= -->
-    <section id="viewOrders" class="hidden space-y-5">
-      <div class="card-box p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Collected Customer Orders &amp; Delivery Tracker ($40 Pro Plan)</h2>
-            <p class="text-xs text-slate-500">Call the customer on their international phone number below to confirm and dispatch their order.</p>
-          </div>
-          <button onclick="refreshOrdersList()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
-            Refresh Orders
-          </button>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
-                <th class="py-2.5 px-3">Order ID</th>
-                <th class="py-2.5 px-3">Customer &amp; Call Number</th>
-                <th class="py-2.5 px-3">Item &amp; Qty</th>
-                <th class="py-2.5 px-3">Delivery Address</th>
-                <th class="py-2.5 px-3">Confirmation / Delivery Stage</th>
-              </tr>
-            </thead>
-            <tbody id="ordersTableBody" class="text-xs divide-y divide-slate-100">
-              <tr><td colspan="5" class="py-6 text-center text-slate-400">No orders recorded yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- VIEW 4: SUBSCRIPTION ($30 / $40) & PAYMENT PROOF          -->
-    <!-- ========================================================= -->
-    <section id="viewBilling" class="hidden space-y-5">
-      <!-- Two Plans Comparison Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="card-box p-5 border-slate-200">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase text-slate-500">Standard Plan</span>
-            <span class="text-xl font-extrabold text-slate-900">$30 <span class="text-xs font-medium text-slate-500">/ month</span></span>
-          </div>
-          <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
-            <li>✓ 1 Dedicated Business Link</li>
-            <li>✓ 24/7 AI Customer Support &amp; Product Q&amp;A</li>
-            <li>✓ Unlimited Catalog Items &amp; Policy Answers</li>
-            <li>✓ Direct Campaign Link &amp; Website Embed Snippet</li>
-            <li class="text-slate-400">✕ Automated Customer Order Collection</li>
-          </ul>
-        </div>
-
-        <div class="card-box p-5 border-blue-300 bg-blue-50/30">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase text-blue-700">Pro Order &amp; Delivery Plan</span>
-            <span class="text-xl font-extrabold text-blue-800">$40 <span class="text-xs font-medium text-slate-500">/ month</span></span>
-          </div>
-          <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
-            <li>✓ Everything in $30 Standard Plan</li>
-            <li>✓ <strong>Full Customer Order Collection</strong> (Name, Country Code + Phone, Address)</li>
-            <li>✓ <strong>Owner Order Dashboard</strong> to Call, Confirm &amp; Deliver Orders</li>
-            <li>✓ Real-Time Production &amp; Dispatch Status Tracker</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="card-box p-5 sm:p-6 space-y-4">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Subscription &amp; Access Status</h2>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-            <div class="flex justify-between">
-              <span class="text-slate-500">Linked Business:</span>
-              <span id="billDomain" class="font-bold text-slate-900">None</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Selected Plan:</span>
-              <span id="billPlanTier" class="font-bold text-blue-700">$30 / Month</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Free Trial Limit:</span>
-              <span id="billTrialCount" class="font-semibold text-indigo-700">0 / 5 Customers</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Current Access:</span>
-              <span id="billStatus" class="font-bold text-amber-700">Pending</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Expiry Date:</span>
-              <span id="billExpiry" class="font-semibold text-slate-800">—</span>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5 text-xs">
-            <div class="font-bold text-blue-900">Official Payment Instructions</div>
-            <p id="publicPaymentDetails" class="text-blue-800 whitespace-pre-line">Loading payment account details...</p>
-          </div>
-        </div>
-
-        <div class="card-box p-5 sm:p-6">
-          <h3 class="text-base font-bold text-slate-900">Submit Payment Screenshot &amp; Details</h3>
-          <p class="text-xs text-slate-500 mt-1 mb-4">
-            Choose whether you paid for the $30 or $40 plan and upload your screenshot (5MB+ supported).
-          </p>
-
-          <form onsubmit="handlePaymentSubmit(event)" class="space-y-3">
+        <!-- Post-Submit FAQs Builder (Always below form, gated by active plan) -->
+        <section id="faqSection" class="card" aria-labelledby="faqHeading">
+          <div class="faq-head">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Plan Paid For *</label>
-              <select id="payPlanAmount" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
-                <option value="30">$30 / Month — Standard AI Support Plan</option>
-                <option value="40">$40 / Month — Pro AI + Order Collection Plan</option>
-              </select>
+              <h2 id="faqHeading" class="card-title">Add FAQs &amp; Knowledge Base</h2>
+              <p class="card-desc" style="margin:0;">Edit, update, or delete FAQs anytime under an active plan.</p>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Sender Name / Account Title *</label>
-              <input type="text" id="paySenderName" required placeholder="Sender account title" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Transaction ID / Reference Number *</label>
-              <input type="text" id="payTrxId" required placeholder="e.g. TRX-98451230" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Screenshot (PNG/JPG, 5MB+ Supported) *</label>
-              <input type="file" id="payScreenshotFile" accept="image/*" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-            </div>
-
-            <button type="submit" id="submitPaymentBtn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-sm">
-              Submit Payment Proof to Database
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- HIDDEN ADMIN VIEW (Accessible ONLY via Secret Email)      -->
-    <!-- ========================================================= -->
-    <section id="viewAdmin" class="hidden space-y-6">
-      <div class="card-box p-5 sm:p-6 border-blue-200">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">BrandUp SalesPulse — Central Control Console</h2>
-            <p class="text-xs text-slate-500">Approve $30 or $40 1-month plans, toggle per-row feature permissions, view payment screenshots, and configure payout accounts.</p>
+            <button id="addFaqBtn" class="btn btn--ok btn--sm" type="button">+ Add FAQs</button>
           </div>
-          <button onclick="loadAdminDashboard()" class="text-xs font-semibold px-4 py-2 rounded-xl bg-blue-700 text-white hover:bg-blue-800">
-            Sync Cloud Data
-          </button>
-        </div>
 
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-6">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Receiving Payment Account Settings (Shown to Users)</h3>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <textarea id="adminPaymentConfigInput" rows="2" placeholder="Enter Bank Name, IBAN, Wise/Payoneer, JazzCash/EasyPaisa details for $30 & $40 plans..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea>
-            <button onclick="saveAdminPaymentConfig()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap">
-              Save Payment Info
-            </button>
+          <div id="faqGateAlert" class="alert alert--warn hidden"></div>
+
+          <div id="faqEditor" class="faq-editor hidden">
+            <input id="faqIdField" type="hidden" />
+            <div class="field">
+              <label class="label" for="faqQInput">Question</label>
+              <input id="faqQInput" type="text" placeholder="e.g. Is Cash on Delivery available?" />
+            </div>
+            <div class="field">
+              <label class="label" for="faqAInput">Answer (Owner-Override Priority)</label>
+              <textarea id="faqAInput" placeholder="Enter clear grounded answer..."></textarea>
+            </div>
+            <div id="faqConflictAlert" class="alert alert--warn hidden"></div>
+            <div class="faq-actions">
+              <button id="saveFaqBtn" class="btn btn--ok btn--sm" type="button">Save / Update</button>
+              <button id="cancelFaqBtn" class="btn btn--ghost btn--sm" type="button">Cancel</button>
+            </div>
           </div>
+
+          <div id="faqList"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Summary -->
+      <aside class="card" aria-labelledby="summaryHeading">
+        <h2 id="summaryHeading" class="card-title">Live Summary</h2>
+        <p class="card-desc">Separate billing &amp; expiry tracking for Base and Campaign.</p>
+        <div id="summaryBox"></div>
+
+        <div class="alert alert--ok">
+          <strong>Commit-on-Approve:</strong> Data stays in staging until Admin approves. Screenshots purge <strong>10 days after expiry</strong>; FAQs, orders, memory &amp; logs stay intact.
         </div>
 
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Registered Businesses, Plans ($30/$40), Feature Permissions &amp; Proofs</h3>
-        <div id="adminBusinessList" class="space-y-4">
-          <p class="text-xs text-slate-400">Loading cloud records...</p>
+        <div class="faq-actions" style="flex-wrap:wrap; margin-top:14px;">
+          <button id="openHelpdeskBtn" class="btn btn--ghost btn--sm" type="button">Helpdesk Handover</button>
+          <button id="togglePreviewStateBtn" class="btn btn--ok btn--sm" type="button">Toggle LIVE / EXPIRED Preview</button>
         </div>
-      </div>
-    </section>
+      </aside>
+    </div>
+  </div>
 
-  </main>
-
-  <!-- Screenshot Modal Viewer for Admin -->
-  <div id="screenshotModal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h4 id="modalTitle" class="text-sm font-bold text-slate-900">Payment Screenshot</h4>
-        <button onclick="closeScreenshotModal()" class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">Close</button>
+  <!-- Helpdesk Handover Modal -->
+  <div id="helpdeskModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="card-title">Submission Saved to Staging</h3>
+      <p class="card-desc">Report your submission at Helpdesk for Admin approval and Day-1 Go-Live.</p>
+      <div class="field">
+        <label class="label" for="waMessage">WhatsApp Handover Message</label>
+        <textarea id="waMessage" readonly></textarea>
       </div>
-      <div class="max-h-[75vh] overflow-auto flex justify-center bg-slate-100 rounded-xl p-2">
-        <img id="modalImage" src="" alt="Payment Proof" class="max-w-full h-auto rounded-lg" />
+      <div class="modal-foot">
+        <button id="copyWaBtn" class="btn btn--ghost btn--sm" type="button">Copy Message</button>
+        <button id="closeModalBtn" class="btn btn--ok btn--sm" type="button">Continue to FAQs</button>
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer id="mainFooter" class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    BrandUp SalesPulse — Powered by <strong class="text-slate-800">Brand Up Digital</strong>
-  </footer>
-
-  <!-- Firebase Modular SDK (Cloud Firestore Only - Zero localStorage) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      getDocs,
-      updateDoc,
-      collection,
-      addDoc,
-      query,
-      where
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
     // =========================================================================
-    // REPLACE WITH YOUR FIREBASE PROJECT CONFIG
+    // 1. BLANK CONFIGURATION SLOTS (Zero dummy credentials)
     // =========================================================================
-    const FIREBASE_CONFIG = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+    const FIREBASE_SLOTS = Object.freeze({
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      appId: "",
+      whatsappOfficialNumber: ""
+    });
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const db = getFirestore(app);
+    const BASE_PLANS = Object.freeze({
+      "1m":  { label: "1 Month",  days: 30,  price: 55 },
+      "3m":  { label: "3 Months", days: 90,  price: 150 },
+      "6m":  { label: "6 Months", days: 180, price: 300 },
+      "12m": { label: "12 Months",days: 365, price: 600 }
+    });
+    const CAMPAIGN_RATE = 5;
 
-    // In-Memory Session State ONLY (No localStorage / sessionStorage used anywhere)
-    const STATE = {
-      deviceId: '',
-      isAdmin: false,
-      activeWorkspaceId: null,
-      activeBusiness: null,
-      products: [],
-      chatHistory: []
-    };
-
-    const FEATURE_KEYS = [
-      { key: 'ai_support', label: 'AI Customer Q&A' },
-      { key: 'order_booking', label: 'Order Collection ($40 Pro)' },
-      { key: 'production_tracker', label: 'Delivery Tracker ($40 Pro)' },
-      { key: 'catalog_sync', label: 'Unlimited Catalog' },
-      { key: 'campaign_widget', label: 'Campaign & Embed Link' }
+    const CHANNELS = [
+      "JazzCash", "Easypaisa", "Bank Transfer",
+      "Meezan Bank", "Binance", "MEXC"
     ];
 
-    function computeDeviceId() {
-      const raw = [
-        navigator.userAgent,
-        navigator.language,
-        screen.width + 'x' + screen.height,
-        Intl.DateTimeFormat().resolvedOptions().timeZone
-      ].join('|');
-      let hash = 0;
-      for (let i = 0; i < raw.length; i++) {
-        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-        hash |= 0;
-      }
-      return 'DEV-' + Math.abs(hash).toString(36).toUpperCase().padStart(6, '0');
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
-    }
-
-    window.copyTextById = function(elementId) {
-      const el = document.getElementById(elementId);
-      if (!el || !el.value) return;
-      navigator.clipboard?.writeText(el.value).catch(() => {});
-      el.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      showToast('Copied to clipboard!');
+    // =========================================================================
+    // 2. SINGLE SOURCE OF TRUTH (Prevents cross-component drift)
+    // =========================================================================
+    const Store = {
+      signedIn: false,
+      status: "STAGING", // STAGING | LIVE | EXPIRED
+      baseKey: "1m",
+      campaignEnabled: false,
+      campaignDays: 3,
+      compressedScreenshot: null,
+      faqs: []
     };
 
-    function updateCampaignIntegrationBoxes(biz) {
-      if (!biz) return;
-      const card = document.getElementById('campaignIntegrationCard');
-      card.classList.remove('hidden');
-      const baseUrl = window.location.origin + window.location.pathname;
-      const campParam = biz.campaignName ? `&campaign=${encodeURIComponent(biz.campaignName)}` : '';
-      const directLink = `${baseUrl}?store=${encodeURIComponent(biz.workspaceId)}${campParam}`;
-      document.getElementById('campaignLinkBox').value = directLink;
+    const $ = (id) => document.getElementById(id);
 
-      const embedSrc = `${baseUrl}?store=${encodeURIComponent(biz.workspaceId)}${campParam}&embed=1`;
-      document.getElementById('embedSnippetBox').value =
-        `<iframe src="${embedSrc}" style="width:100%;max-width:420px;height:620px;border:0;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.12);" title="${biz.businessName}"></iframe>`;
-    }
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
 
-    async function initApp() {
-      STATE.deviceId = computeDeviceId();
-      document.getElementById('deviceBadge').textContent = 'Device: ' + STATE.deviceId;
-      await loadPublicPaymentConfig();
-
-      const params = new URLSearchParams(window.location.search);
-      const storeParam = params.get('store');
-      const campaignParam = params.get('campaign');
-      const isEmbed = params.get('embed') === '1';
-
-      if (isEmbed) {
-        document.getElementById('mainHeader').classList.add('hidden');
-        document.getElementById('mainFooter').classList.add('hidden');
-      }
-
-      if (storeParam) {
-        const snap = await getDoc(doc(db, 'businesses', storeParam));
-        if (snap.exists()) {
-          const data = snap.data();
-          if (campaignParam) {
-            data.campaignName = decodeURIComponent(campaignParam);
-          }
-          STATE.activeWorkspaceId = data.workspaceId;
-          STATE.activeBusiness = data;
-          updateTopStatusBadge();
-          await loadWorkspaceProducts();
-          window.switchTab('store');
-        }
-      }
-    }
-
-    async function loadPublicPaymentConfig() {
-      try {
-        const cfgSnap = await getDoc(doc(db, 'system_settings', 'payment_info'));
-        if (cfgSnap.exists() && cfgSnap.data().details) {
-          document.getElementById('publicPaymentDetails').textContent = cfgSnap.data().details;
-          document.getElementById('adminPaymentConfigInput').value = cfgSnap.data().details;
-        } else {
-          document.getElementById('publicPaymentDetails').textContent =
-            'Plans: $30/Month (Standard AI Support) or $40/Month (Pro AI + Customer Order Collection). Upload your payment receipt below for activation.';
-        }
-      } catch (e) {
-        console.warn('Firestore config read pending:', e.message);
-      }
-    }
-
-    window.switchTab = function(tab) {
-      if (STATE.isAdmin) return;
-      const views = ['Setup', 'Store', 'Orders', 'Billing'];
-      views.forEach(v => {
-        document.getElementById('view' + v).classList.add('hidden');
-        const btn = document.getElementById('tabBtn' + v);
-        btn.classList.remove('tab-active');
-        btn.classList.add('tab-inactive');
-      });
-      const cap = tab.charAt(0).toUpperCase() + tab.slice(1);
-      document.getElementById('view' + cap).classList.remove('hidden');
-      const activeBtn = document.getElementById('tabBtn' + cap);
-      activeBtn.classList.remove('tab-inactive');
-      activeBtn.classList.add('tab-active');
-
-      if (tab === 'store') renderStorefront();
-      if (tab === 'orders') window.refreshOrdersList();
-      if (tab === 'billing') renderBillingView();
-    };
-
-    window.handleBusinessSubmit = async function(e) {
-      e.preventDefault();
-      const btn = document.getElementById('submitSetupBtn');
-      const email = document.getElementById('inputEmail').value.trim();
-      const rawUrl = document.getElementById('inputBusinessUrl').value.trim();
-
-      if (!email) {
-        showToast('Please enter your Email Address.');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = '<span class="loader-spin"></span><span>Processing...</span>';
-
-      try {
-        const adminRes = await fetch('/api/salespulse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'verify_admin', payload: { email } })
-        });
-        const adminCheck = await adminRes.json();
-
-        if (adminCheck.isAdmin) {
-          STATE.isAdmin = true;
-          document.getElementById('mainNavTabs').classList.add('hidden');
-          ['viewSetup', 'viewStore', 'viewOrders', 'viewBilling'].forEach(id =>
-            document.getElementById(id).classList.add('hidden')
-          );
-          document.getElementById('viewAdmin').classList.remove('hidden');
-          document.getElementById('exitAdminBtn').classList.remove('hidden');
-          document.getElementById('statusBadge').textContent = 'Authenticated';
-          await window.loadAdminDashboard();
-          btn.disabled = false;
-          btn.innerHTML = '<span>Submit Business Setup</span>';
-          return;
-        }
-
-        if (!rawUrl) {
-          showToast('Please enter your Business Website or Platform Link.');
-          btn.disabled = false;
-          btn.innerHTML = '<span>Submit Business Setup</span>';
-          return;
-        }
-
-        const normRes = await fetch('/api/salespulse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'normalize_link', payload: { url: rawUrl } })
-        });
-        const normData = await normRes.json();
-        if (!normRes.ok || !normData.valid) {
-          showToast(normData.error || 'Please enter a valid website link.');
-          btn.disabled = false;
-          btn.innerHTML = '<span>Submit Business Setup</span>';
-          return;
-        }
-
-        const wsId = normData.workspaceId;
-        const bizRef = doc(db, 'businesses', wsId);
-        const existingSnap = await getDoc(bizRef);
-
-        const businessName = document.getElementById('inputBusinessName').value.trim() || normData.domain;
-        const category = document.getElementById('inputCategory').value.trim() || 'General';
-        const countryCode = document.getElementById('inputCountryCode').value;
-        const rawPhone = document.getElementById('inputPhone').value.trim();
-        const fullPhone = rawPhone ? `${countryCode} ${rawPhone.replace(/^0+/, '')}` : '';
-        const selectedPlanTier = document.querySelector('input[name="selectedPlanTier"]:checked')?.value || '30';
-        const campaignName = document.getElementById('inputCampaignName').value.trim();
-        const campaignOffer = document.getElementById('inputCampaignOffer').value.trim();
-        const policy = document.getElementById('inputPolicy').value.trim();
-
-        let bizRecord;
-        if (existingSnap.exists()) {
-          bizRecord = existingSnap.data();
-          await updateDoc(bizRef, {
-            businessName,
-            category,
-            countryCode,
-            phone: fullPhone,
-            planTier: selectedPlanTier,
-            campaignName,
-            campaignOffer,
-            policy,
-            ownerEmail: email,
-            lastDeviceId: STATE.deviceId,
-            updatedAt: new Date().toISOString()
-          });
-          bizRecord = {
-            ...bizRecord,
-            businessName,
-            category,
-            countryCode,
-            phone: fullPhone,
-            planTier: selectedPlanTier,
-            campaignName,
-            campaignOffer,
-            policy,
-            ownerEmail: email
-          };
-        } else {
-          const deviceQuery = query(collection(db, 'businesses'), where('createdDeviceId', '==', STATE.deviceId));
-          const deviceDocs = await getDocs(deviceQuery);
-          const deviceAlreadyUsedTrial = !deviceDocs.empty;
-
-          bizRecord = {
-            workspaceId: wsId,
-            domain: normData.domain,
-            normalizedUrl: normData.normalizedUrl,
-            businessName,
-            category,
-            countryCode,
-            phone: fullPhone,
-            planTier: selectedPlanTier,
-            campaignName,
-            campaignOffer,
-            policy,
-            ownerEmail: email,
-            createdDeviceId: STATE.deviceId,
-            status: 'pending',
-            subscriptionExpiry: null,
-            trialLimit: deviceAlreadyUsedTrial ? 0 : 5,
-            trialCustomersUsed: [],
-            features: {
-              ai_support: true,
-              order_booking: selectedPlanTier === '40',
-              production_tracker: selectedPlanTier === '40',
-              catalog_sync: true,
-              campaign_widget: true
-            },
-            createdAt: new Date().toISOString()
-          };
-          await setDoc(bizRef, bizRecord);
-        }
-
-        STATE.activeWorkspaceId = wsId;
-        STATE.activeBusiness = bizRecord;
-        updateTopStatusBadge();
-        updateCampaignIntegrationBoxes(bizRecord);
-        await loadWorkspaceProducts();
-
-        document.getElementById('catalogManagerCard').classList.remove('hidden');
-        document.getElementById('activeCatalogDomain').textContent = bizRecord.domain;
-        showToast('Business setup & contact number saved to Firebase!');
-      } catch (err) {
-        console.error(err);
-        showToast('Database connection error. Check Firebase config.');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Submit Business Setup</span>';
-      }
-    };
-
-    window.exitAdminMode = function() {
-      STATE.isAdmin = false;
-      document.getElementById('viewAdmin').classList.add('hidden');
-      document.getElementById('exitAdminBtn').classList.add('hidden');
-      document.getElementById('mainNavTabs').classList.remove('hidden');
-      document.getElementById('inputEmail').value = '';
-      window.switchTab('setup');
-    };
-
-    function isSubscriptionActive(biz) {
-      if (!biz) return false;
-      if (biz.status === 'active' && biz.subscriptionExpiry) {
-        return new Date(biz.subscriptionExpiry) > new Date();
-      }
-      return false;
-    }
-
-    function canCollectOrders(biz) {
-      if (!biz) return false;
-      return biz.planTier === '40' && biz.features?.order_booking !== false;
-    }
-
-    function updateTopStatusBadge() {
-      const badge = document.getElementById('statusBadge');
-      const biz = STATE.activeBusiness;
-      if (!biz) return;
-
-      const used = (biz.trialCustomersUsed || []).length;
-      const limit = biz.trialLimit ?? 5;
-      document.getElementById('trialCounterBadge').textContent = `Free Trial Customers: ${used} / ${limit}`;
-      document.getElementById('chatUsagePill').textContent = isSubscriptionActive(biz)
-        ? `Active $${biz.planTier || '30'} Plan`
-        : `Trial: ${used}/${limit} Customers`;
-
-      if (isSubscriptionActive(biz)) {
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.textContent = `$${biz.planTier || '30'} Plan Active (${biz.domain})`;
-      } else if (used < limit) {
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200';
-        badge.textContent = `Trial Active (${used}/${limit})`;
-      } else {
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-        badge.textContent = 'Pending Admin Approval';
-      }
-    }
-
-    async function loadWorkspaceProducts() {
-      if (!STATE.activeWorkspaceId) return;
-      const q = query(collection(db, 'products'), where('workspaceId', '==', STATE.activeWorkspaceId));
-      const snap = await getDocs(q);
-      STATE.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderProductsTable();
-    }
-
-    window.handleAddProduct = async function(e) {
-      e.preventDefault();
-      if (!STATE.activeWorkspaceId) {
-        showToast('Submit your business link first.');
-        return;
-      }
-      const name = document.getElementById('prodName').value.trim();
-      const price = document.getElementById('prodPrice').value.trim();
-      const stock = document.getElementById('prodStock').value.trim() || 'In Stock';
-      const description = document.getElementById('prodDesc').value.trim();
-
-      const newProd = {
-        workspaceId: STATE.activeWorkspaceId,
-        domain: STATE.activeBusiness.domain,
-        name,
-        price,
-        stock,
-        description,
-        createdAt: new Date().toISOString()
-      };
-
-      const docRef = await addDoc(collection(db, 'products'), newProd);
-      STATE.products.push({ id: docRef.id, ...newProd });
-      renderProductsTable();
-      e.target.reset();
-      showToast('Product saved to cloud catalog.');
-    };
-
-    function renderProductsTable() {
-      const tbody = document.getElementById('productTableBody');
-      if (STATE.products.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-400">No products added yet.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = STATE.products.map(p => `
-        <tr>
-          <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(p.name)}</td>
-          <td class="py-2.5 px-3 text-blue-700 font-semibold">${escapeHtml(p.price)}</td>
-          <td class="py-2.5 px-3">${escapeHtml(p.stock)}</td>
-          <td class="py-2.5 px-3 text-slate-500">${escapeHtml(p.description || '—')}</td>
-          <td class="py-2.5 px-3 text-right text-slate-400">Synced</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderStorefront() {
-      const biz = STATE.activeBusiness;
-      if (!biz) {
-        document.getElementById('storeLockNotice').classList.remove('hidden');
-        document.getElementById('storeLockReason').textContent = 'Please go to Tab 1 and link your business website first.';
-        return;
-      }
-      document.getElementById('storeLockNotice').classList.add('hidden');
-      document.getElementById('storeTitle').textContent = biz.businessName;
-      document.getElementById('storeDomainText').textContent = biz.normalizedUrl;
-      document.getElementById('storeCategoryText').textContent = 'Category: ' + (biz.category || 'General');
-      document.getElementById('storeOwnerPhoneText').textContent = biz.phone ? 'Contact: ' + biz.phone : '';
-      document.getElementById('storePolicyText').textContent = biz.policy || 'Standard store policies apply.';
-      document.getElementById('storeProdCount').textContent = STATE.products.length;
-
-      // Toggle Order Collection Form based on $40 Pro Plan
-      const orderAllowed = canCollectOrders(biz);
-      const orderForm = document.getElementById('customerOrderForm');
-      const orderLockBox = document.getElementById('orderPlanLockedNotice');
-      if (orderAllowed) {
-        orderForm.classList.remove('hidden');
-        orderLockBox.classList.add('hidden');
-      } else {
-        orderForm.classList.add('hidden');
-        orderLockBox.classList.remove('hidden');
-      }
-
-      const campBox = document.getElementById('campaignBannerBox');
-      if (biz.campaignName || biz.campaignOffer) {
-        campBox.classList.remove('hidden');
-        document.getElementById('bannerCampaignName').textContent = biz.campaignName || 'Active Promotion';
-        document.getElementById('bannerCampaignOffer').textContent = biz.campaignOffer ? '— ' + biz.campaignOffer : '';
-      } else {
-        campBox.classList.add('hidden');
-      }
-
-      const catList = document.getElementById('storeCatalogList');
-      if (STATE.products.length === 0) {
-        catList.innerHTML = '<p class="text-slate-400">No products listed yet.</p>';
-      } else {
-        catList.innerHTML = STATE.products.map(p => `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="flex justify-between font-bold text-slate-800">
-              <span>${escapeHtml(p.name)}</span>
-              <span class="text-blue-700">${escapeHtml(p.price)}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.stock)} ${p.description ? '• ' + escapeHtml(p.description) : ''}</div>
-          </div>
-        `).join('');
-      }
-    }
-
-    window.handleSendCustomerChat = async function(e) {
-      e.preventDefault();
-      const biz = STATE.activeBusiness;
-      if (!biz) {
-        showToast('Please link a business first.');
-        return;
-      }
-
-      if (biz.features && biz.features.ai_support === false) {
-        showToast('AI Customer Support is currently disabled by Admin for this account.');
-        return;
-      }
-
-      const activeSub = isSubscriptionActive(biz);
-      const usedList = biz.trialCustomersUsed || [];
-      const limit = biz.trialLimit ?? 5;
-
-      if (!activeSub) {
-        if (!usedList.includes(STATE.deviceId) && usedList.length >= limit) {
-          document.getElementById('storeLockNotice').classList.remove('hidden');
-          document.getElementById('storeLockReason').textContent =
-            'Free trial limit (5 customers) reached for this business link. Please submit payment proof in Tab 4 to activate your $30 or $40 monthly plan.';
-          showToast('Trial limit reached. Upgrade required.');
-          return;
-        }
-        if (!usedList.includes(STATE.deviceId)) {
-          usedList.push(STATE.deviceId);
-          biz.trialCustomersUsed = usedList;
-          await updateDoc(doc(db, 'businesses', biz.workspaceId), {
-            trialCustomersUsed: usedList
-          });
-          updateTopStatusBadge();
-        }
-      }
-
-      const input = document.getElementById('customerChatInput');
-      const msg = input.value.trim();
-      if (!msg) return;
-      input.value = '';
-
-      appendChatBubble('customer', msg);
-      STATE.chatHistory.push({ sender: 'customer', text: msg });
-
-      await addDoc(collection(db, 'chats'), {
-        workspaceId: biz.workspaceId,
-        domain: biz.domain,
-        campaignName: biz.campaignName || null,
-        deviceId: STATE.deviceId,
-        sender: 'customer',
-        text: msg,
-        createdAt: new Date().toISOString()
-      });
-
-      const sendBtn = document.getElementById('sendChatBtn');
-      sendBtn.disabled = true;
-      sendBtn.textContent = '...';
-
-      try {
-        const res = await fetch('/api/salespulse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'customer_ai_reply',
-            payload: {
-              businessName: biz.businessName,
-              businessLink: biz.domain,
-              businessCategory: biz.category,
-              businessPolicy: biz.policy,
-              businessPhone: biz.phone,
-              campaignName: biz.campaignName,
-              campaignOffer: biz.campaignOffer,
-              planTier: biz.planTier || '30',
-              orderBookingEnabled: canCollectOrders(biz),
-              products: STATE.products,
-              customerMessage: msg,
-              conversationHistory: STATE.chatHistory
-            }
-          })
-        });
-        const data = await res.json();
-        const reply = data.reply || 'Thank you for contacting us.';
-        appendChatBubble('ai', reply);
-        STATE.chatHistory.push({ sender: 'ai', text: reply });
-
-        await addDoc(collection(db, 'chats'), {
-          workspaceId: biz.workspaceId,
-          domain: biz.domain,
-          deviceId: STATE.deviceId,
-          sender: 'ai',
-          text: reply,
-          createdAt: new Date().toISOString()
-        });
-      } catch (err) {
-        appendChatBubble('ai', 'Unable to reach AI desk right now. Please try again.');
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = 'Send';
-      }
-    };
-
-    function appendChatBubble(sender, text) {
-      const box = document.getElementById('chatMessagesBox');
-      if (STATE.chatHistory.length === 0) box.innerHTML = '';
-      const isCust = sender === 'customer';
-      const wrapper = document.createElement('div');
-      wrapper.className = `flex ${isCust ? 'justify-end' : 'justify-start'}`;
-      wrapper.innerHTML = `
-        <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-line ${
-          isCust ? 'bg-blue-700 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'
-        }">
-          ${escapeHtml(text)}
+    // =========================================================================
+    // 3. RENDERERS (Pure UI updates from Store)
+    // =========================================================================
+    function renderChannels() {
+      $("channelsList").innerHTML = CHANNELS.map((name) => `
+        <div class="channel-item">
+          <span><strong>${esc(name)}</strong></span>
+          <button class="btn btn--ghost btn--sm" type="button" data-copy-channel="${esc(name)}">Copy</button>
         </div>
+      `).join("");
+    }
+
+    function renderSummary() {
+      const base = BASE_PLANS[Store.baseKey] || BASE_PLANS["1m"];
+      const days = Store.campaignEnabled ? Math.max(1, Store.campaignDays) : 0;
+      const campTotal = Store.campaignEnabled ? days * CAMPAIGN_RATE : 0;
+
+      $("campaignDaysWrap").classList.toggle("hidden", !Store.campaignEnabled);
+      $("summaryBox").innerHTML = `
+        <div class="sum-row"><span>Base (${esc(base.label)})</span><strong>$${base.price}</strong></div>
+        <div class="sum-row">
+          <span>Campaign (${Store.campaignEnabled ? `${days}d × $${CAMPAIGN_RATE}` : "Off"})</span>
+          <strong>$${campTotal}</strong>
+        </div>
+        <div class="sum-total"><span>Total</span><span>$${base.price + campTotal}</span></div>
       `;
-      box.appendChild(wrapper);
-      box.scrollTop = box.scrollHeight;
     }
 
-    window.handleCustomerOrder = async function(e) {
-      e.preventDefault();
-      const biz = STATE.activeBusiness;
-      if (!biz) {
-        showToast('Please link a business first.');
-        return;
+    function renderStatus() {
+      const badge = $("statusBadge");
+      const gate = $("faqGateAlert");
+      badge.className = "badge";
+
+      if (Store.status === "LIVE") {
+        badge.classList.add("badge--live");
+        badge.textContent = "LIVE";
+        gate.classList.add("hidden");
+      } else if (Store.status === "EXPIRED") {
+        badge.classList.add("badge--err");
+        badge.textContent = "EXPIRED";
+        gate.className = "alert alert--warn";
+        gate.textContent = "Package expired: renew to add new FAQs. Storefront chat buttons are auto-hidden.";
+      } else {
+        badge.classList.add("badge--warn");
+        badge.textContent = "STAGING";
+        gate.className = "alert alert--warn";
+        gate.textContent = "Pending Admin Approve & Run. Use preview toggle to test LIVE FAQ additions.";
       }
-      if (!canCollectOrders(biz)) {
-        showToast('Order Collection requires the $40/Month Pro Plan.');
-        return;
-      }
-
-      const custCode = document.getElementById('ordCountryCode').value;
-      const custRawPhone = document.getElementById('ordCustomerPhone').value.trim().replace(/^0+/, '');
-      const fullCustomerPhone = `${custCode} ${custRawPhone}`;
-
-      const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-      const orderObj = {
-        orderCode,
-        workspaceId: biz.workspaceId,
-        domain: biz.domain,
-        campaignName: biz.campaignName || null,
-        customerName: document.getElementById('ordCustomerName').value.trim(),
-        customerCountryCode: custCode,
-        customerPhone: fullCustomerPhone,
-        itemDetails: document.getElementById('ordProductItem').value.trim(),
-        address: document.getElementById('ordAddress').value.trim(),
-        stage: 'New Order — Call to Confirm',
-        createdAt: new Date().toISOString()
-      };
-
-      await addDoc(collection(db, 'orders'), orderObj);
-      e.target.reset();
-      showToast(`Order ${orderCode} collected! Business owner can now call ${fullCustomerPhone} to confirm.`);
-      window.switchTab('orders');
-    };
-
-    window.refreshOrdersList = async function() {
-      const tbody = document.getElementById('ordersTableBody');
-      if (!STATE.activeWorkspaceId) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Link a business to view orders.</td></tr>';
-        return;
-      }
-      const q = query(collection(db, 'orders'), where('workspaceId', '==', STATE.activeWorkspaceId));
-      const snap = await getDocs(q);
-      const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-      if (orders.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No orders recorded yet.</td></tr>';
-        return;
-      }
-
-      const stages = [
-        'New Order — Call to Confirm',
-        'Confirmed via Call',
-        'In Production / Packing',
-        'Dispatched for Delivery',
-        'Delivered'
-      ];
-      tbody.innerHTML = orders.map(o => `
-        <tr>
-          <td class="py-3 px-3 font-bold text-blue-700">${escapeHtml(o.orderCode)}</td>
-          <td class="py-3 px-3">
-            <div class="font-semibold text-slate-800">${escapeHtml(o.customerName)}</div>
-            <a href="tel:${escapeHtml(o.customerPhone)}" class="inline-block mt-0.5 text-[11px] font-bold text-emerald-700 hover:underline">
-              📞 ${escapeHtml(o.customerPhone)}
-            </a>
-          </td>
-          <td class="py-3 px-3 font-medium">${escapeHtml(o.itemDetails)}</td>
-          <td class="py-3 px-3 text-slate-500 max-w-xs">${escapeHtml(o.address)}</td>
-          <td class="py-3 px-3">
-            <select onchange="updateOrderStage('${o.id}', this.value)" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
-              ${stages.map(st => `<option value="${st}" ${o.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
-            </select>
-          </td>
-        </tr>
-      `).join('');
-    };
-
-    window.updateOrderStage = async function(orderDocId, newStage) {
-      await updateDoc(doc(db, 'orders', orderDocId), { stage: newStage });
-      showToast('Order status updated to: ' + newStage);
-    };
-
-    function renderBillingView() {
-      const biz = STATE.activeBusiness;
-      if (!biz) return;
-      document.getElementById('billDomain').textContent = biz.domain;
-      document.getElementById('billPlanTier').textContent = biz.planTier === '40'
-        ? '$40 / Month (Pro AI + Order Collection)'
-        : '$30 / Month (Standard AI Support)';
-      document.getElementById('payPlanAmount').value = biz.planTier || '30';
-      const used = (biz.trialCustomersUsed || []).length;
-      const limit = biz.trialLimit ?? 5;
-      document.getElementById('billTrialCount').textContent = `${used} / ${limit} Customers`;
-      document.getElementById('billStatus').textContent = isSubscriptionActive(biz) ? 'Active (Approved)' : biz.status.toUpperCase();
-      document.getElementById('billExpiry').textContent = biz.subscriptionExpiry
-        ? new Date(biz.subscriptionExpiry).toLocaleDateString()
-        : 'Not Activated';
     }
 
-    function compressLargeScreenshot(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const MAX_DIM = 1400;
-            let w = img.width;
-            let h = img.height;
-            if (w > MAX_DIM || h > MAX_DIM) {
-              if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
-              else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.onerror = reject;
-          img.src = event.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    function renderFaqs() {
+      $("faqList").innerHTML = Store.faqs.map((f) => `
+        <article class="faq-card">
+          <strong>Q: ${esc(f.q)}</strong>
+          <div class="brand-sub" style="margin-top:6px;">A: ${esc(f.a)}</div>
+          <div class="faq-actions">
+            <button class="btn btn--ghost btn--sm" type="button" data-faq-edit="${esc(f.id)}">Edit</button>
+            <button class="btn btn--danger btn--sm" type="button" data-faq-del="${esc(f.id)}">Delete</button>
+          </div>
+        </article>
+      `).join("");
     }
 
-    window.handlePaymentSubmit = async function(e) {
-      e.preventDefault();
-      const biz = STATE.activeBusiness;
-      if (!biz) {
-        showToast('Please submit your business link in Tab 1 first.');
-        return;
-      }
+    function checkConflict() {
+      const text = `${$("faqQInput").value} ${$("faqAInput").value}`.toLowerCase();
+      const policy = `${$("termsInput").value} ${$("privacyInput").value}`.toLowerCase();
+      const mismatch = (text.includes("refund") || text.includes("return")) &&
+        (policy.includes("no refund") || policy.includes("non-refundable"));
+      const box = $("faqConflictAlert");
+      box.classList.toggle("hidden", !mismatch);
+      box.textContent = mismatch
+        ? "Advisory notice: Conflicts with Terms/Privacy. Keeping it uses Owner-Override priority."
+        : "";
+    }
 
-      const fileInput = document.getElementById('payScreenshotFile');
-      const file = fileInput.files[0];
-      if (!file) {
-        showToast('Please select a payment screenshot.');
-        return;
-      }
-
-      const selectedPaidPlan = document.getElementById('payPlanAmount').value;
-      const btn = document.getElementById('submitPaymentBtn');
-      btn.disabled = true;
-      btn.textContent = 'Processing & Uploading Proof...';
-
+    // =========================================================================
+    // 4. NON-BLOCKING AUTO-COMPRESSION
+    // =========================================================================
+    async function compressFile(file) {
       try {
-        const compressedBase64 = await compressLargeScreenshot(file);
-        const paymentDoc = {
-          workspaceId: biz.workspaceId,
-          domain: biz.domain,
-          ownerEmail: biz.ownerEmail,
-          ownerPhone: biz.phone || '',
-          planTier: selectedPaidPlan,
-          senderName: document.getElementById('paySenderName').value.trim(),
-          transactionId: document.getElementById('payTrxId').value.trim(),
-          originalFileSizeMB: (file.size / (1024 * 1024)).toFixed(2),
-          screenshotDataUrl: compressedBase64,
-          status: 'pending_review',
-          submittedAt: new Date().toISOString()
-        };
-
-        await addDoc(collection(db, 'payments'), paymentDoc);
-        e.target.reset();
-        showToast(`$${selectedPaidPlan} payment proof saved to Firebase! Awaiting verification.`);
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to upload screenshot. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Payment Proof to Database';
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 1280 / bmp.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bmp.width * scale));
+        canvas.height = Math.max(1, Math.round(bmp.height * scale));
+        canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        return (await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.72))) || file;
+      } catch {
+        return file;
       }
-    };
-
-    window.loadAdminDashboard = async function() {
-      const container = document.getElementById('adminBusinessList');
-      container.innerHTML = '<p class="text-xs text-slate-500">Syncing businesses and payment proofs from Firebase...</p>';
-
-      try {
-        const [bizSnap, paySnap] = await Promise.all([
-          getDocs(collection(db, 'businesses')),
-          getDocs(collection(db, 'payments'))
-        ]);
-
-        const businesses = bizSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const payments = paySnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        if (businesses.length === 0) {
-          container.innerHTML = '<p class="text-xs text-slate-400">No businesses submitted yet.</p>';
-          return;
-        }
-
-        container.innerHTML = businesses.map(biz => {
-          const bizPayments = payments.filter(p => p.workspaceId === biz.workspaceId);
-          const features = biz.features || {};
-          const active = isSubscriptionActive(biz);
-
-          return `
-            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-4 shadow-sm">
-              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-extrabold text-slate-900">${escapeHtml(biz.businessName)}</span>
-                    <span class="text-xs font-semibold text-blue-700">(${escapeHtml(biz.domain)})</span>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
-                      Requested: $${escapeHtml(biz.planTier || '30')}/mo
-                    </span>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                      active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
-                    }">
-                      ${active ? 'ACTIVE $' + (biz.planTier || '30') + ' (Exp: ' + new Date(biz.subscriptionExpiry).toLocaleDateString() + ')' : 'PENDING APPROVAL'}
-                    </span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-1">
-                    Owner: <strong>${escapeHtml(biz.ownerEmail)}</strong> • Phone: <strong>${escapeHtml(biz.phone || 'N/A')}</strong> • Trial: ${(biz.trialCustomersUsed || []).length}/${biz.trialLimit ?? 5}
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="approvePlanTier('${biz.workspaceId}', '30')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
-                    Approve $30 Plan (1 Mo)
-                  </button>
-                  <button onclick="approvePlanTier('${biz.workspaceId}', '40')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
-                    Approve $40 Pro Plan (1 Mo + Orders)
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Feature Access Checklist (Per-Row Allow Control)</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  ${FEATURE_KEYS.map(f => {
-                    const allowed = features[f.key] !== false;
-                    return `
-                      <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${allowed ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'}">
-                        <span class="text-xs font-semibold text-slate-800">${f.label}</span>
-                        <button
-                          onclick="toggleFeatureAllow('${biz.workspaceId}', '${f.key}', ${!allowed})"
-                          class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${
-                            allowed ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-800 hover:bg-blue-600 hover:text-white'
-                          }"
-                        >
-                          ${allowed ? 'Allowed ✓' : 'Allow'}
-                        </button>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-
-              <div>
-                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Submitted Payment Screenshots (${bizPayments.length})</div>
-                ${bizPayments.length === 0
-                  ? '<p class="text-xs text-slate-400">No payment screenshots uploaded yet.</p>'
-                  : `<div class="space-y-2">
-                      ${bizPayments.map(p => `
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                          <div>
-                            <span class="font-bold text-emerald-700">[$${escapeHtml(p.planTier || '30')}]</span>
-                            <strong>${escapeHtml(p.senderName)}</strong> • TRX: <span class="font-mono text-blue-700">${escapeHtml(p.transactionId)}</span>
-                            <span class="text-slate-400 ml-1">(${p.originalFileSizeMB || '?'} MB)</span>
-                          </div>
-                          <button
-                            onclick="openScreenshotModal('${escapeHtml(p.domain)} ($${escapeHtml(p.planTier || '30')}) — TRX: ${escapeHtml(p.transactionId)}', '${p.screenshotDataUrl}')"
-                            class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-3 py-1 rounded-lg"
-                          >
-                            View Screenshot
-                          </button>
-                        </div>
-                      `).join('')}
-                    </div>`
-                }
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        container.innerHTML = '<p class="text-xs text-rose-600">Error loading Firebase records.</p>';
-      }
-    };
-
-    window.toggleFeatureAllow = async function(workspaceId, featureKey, newValue) {
-      await updateDoc(doc(db, 'businesses', workspaceId), {
-        [`features.${featureKey}`]: newValue
-      });
-      showToast(`Feature "${featureKey}" updated to ${newValue ? 'Allowed' : 'Disabled'}.`);
-      await window.loadAdminDashboard();
-    };
-
-    window.approvePlanTier = async function(workspaceId, planTier) {
-      const expiryDate = new Date();
-      expiryDate.setDate(expiryDate.getDate() + 30);
-      const isPro = planTier === '40';
-
-      await updateDoc(doc(db, 'businesses', workspaceId), {
-        status: 'active',
-        planTier,
-        subscriptionExpiry: expiryDate.toISOString(),
-        'features.order_booking': isPro,
-        'features.production_tracker': isPro
-      });
-      showToast(`$${planTier}/Month Plan activated for 30 days!`);
-      await window.loadAdminDashboard();
-    };
-
-    window.saveAdminPaymentConfig = async function() {
-      const details = document.getElementById('adminPaymentConfigInput').value.trim();
-      await setDoc(doc(db, 'system_settings', 'payment_info'), {
-        details,
-        updatedAt: new Date().toISOString()
-      });
-      document.getElementById('publicPaymentDetails').textContent = details;
-      showToast('Payment receiving details updated in Firebase.');
-    };
-
-    window.openScreenshotModal = function(title, dataUrl) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalImage').src = dataUrl;
-      const modal = document.getElementById('screenshotModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    window.closeScreenshotModal = function() {
-      const modal = document.getElementById('screenshotModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
-    initApp();
+    // =========================================================================
+    // 5. EVENT WIRING (Clean, idempotent bindings)
+    // =========================================================================
+    function openHelpdesk() {
+      const wa = FIREBASE_SLOTS.whatsappOfficialNumber || "[OFFICIAL_WHATSAPP_NUMBER]";
+      $("waMessage").value =
+        `Welcome to BrandUp SalesPulse Helpdesk! To save time and activate Day-1 setup fast, message our official WhatsApp: ${wa}`;
+      $("helpdeskModal").classList.add("is-open");
+    }
+
+    $("basePlansGroup").addEventListener("change", (e) => {
+      if (e.target.name === "basePlan") { Store.baseKey = e.target.value; renderSummary(); }
+    });
+    $("campaignToggle").addEventListener("change", (e) => {
+      Store.campaignEnabled = e.target.checked; renderSummary();
+    });
+    $("campaignDaysInput").addEventListener("input", (e) => {
+      Store.campaignDays = Math.max(1, Math.floor(Number(e.target.value) || 1)); renderSummary();
+    });
+
+    $("channelsList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-copy-channel]");
+      if (!btn) return;
+      const label = `${btn.dataset.copyChannel} — Configured in Admin`;
+      try { await navigator.clipboard.writeText(label); } catch {}
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = "Copy"; }, 1100);
+    });
+
+    $("screenshotInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      $("uploadInfo").textContent = "Compressing screenshot...";
+      Store.compressedScreenshot = await compressFile(file);
+      $("uploadInfo").textContent = `Ready: ${(Store.compressedScreenshot.size / 1024).toFixed(1)} KB`;
+    });
+
+    $("onboardingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      Store.status = "STAGING";
+      renderStatus();
+      $("faqSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      openHelpdesk();
+    });
+
+    $("authBtn").addEventListener("click", () => {
+      Store.signedIn = !Store.signedIn;
+      $("authBadge").textContent = Store.signedIn ? "Owner Hub" : "Guest";
+    });
+
+    $("togglePreviewStateBtn").addEventListener("click", () => {
+      Store.status = Store.status === "LIVE" ? "EXPIRED" : "LIVE";
+      renderStatus();
+    });
+
+    $("openHelpdeskBtn").addEventListener("click", openHelpdesk);
+    $("closeModalBtn").addEventListener("click", () => $("helpdeskModal").classList.remove("is-open"));
+    $("copyWaBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText($("waMessage").value); } catch {}
+    });
+
+    $("faqQInput").addEventListener("input", checkConflict);
+    $("faqAInput").addEventListener("input", checkConflict);
+
+    $("addFaqBtn").addEventListener("click", () => {
+      if (Store.status !== "LIVE") {
+        renderStatus();
+        alert("Activate or renew your package to add new FAQs.");
+        return;
+      }
+      $("faqIdField").value = "";
+      $("faqQInput").value = "";
+      $("faqAInput").value = "";
+      $("faqConflictAlert").classList.add("hidden");
+      $("faqEditor").classList.remove("hidden");
+    });
+
+    $("cancelFaqBtn").addEventListener("click", () => $("faqEditor").classList.add("hidden"));
+
+    $("saveFaqBtn").addEventListener("click", () => {
+      const q = $("faqQInput").value.trim();
+      const a = $("faqAInput").value.trim();
+      if (!q || !a) return;
+      const id = $("faqIdField").value;
+      if (id) {
+        Store.faqs = Store.faqs.map((f) => (f.id === id ? { ...f, q, a } : f));
+      } else {
+        Store.faqs.push({ id: String(Date.now()), q, a });
+      }
+      $("faqEditor").classList.add("hidden");
+      renderFaqs();
+    });
+
+    $("faqList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-faq-edit]");
+      const delBtn = e.target.closest("[data-faq-del]");
+      if (editBtn) {
+        const item = Store.faqs.find((f) => f.id === editBtn.dataset.faqEdit);
+        if (!item) return;
+        $("faqIdField").value = item.id;
+        $("faqQInput").value = item.q;
+        $("faqAInput").value = item.a;
+        $("faqEditor").classList.remove("hidden");
+        checkConflict();
+      }
+      if (delBtn) {
+        Store.faqs = Store.faqs.filter((f) => f.id !== delBtn.dataset.faqDel);
+        renderFaqs();
+      }
+    });
+
+    // Initial render
+    renderChannels();
+    renderSummary();
+    renderStatus();
+    renderFaqs();
   </script>
 </body>
 </html>
